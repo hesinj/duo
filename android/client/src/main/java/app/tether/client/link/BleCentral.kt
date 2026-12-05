@@ -611,11 +611,11 @@ class BleCentral(private val ctx: Context, private val identity: Identity, priva
     }
 
     companion object {
-        val SERVICE: UUID = UUID.fromString("5ABF5C3C-2BF1-4B1C-9E8E-5D153F835BD5")
-        val PSM_CHAR: UUID = UUID.fromString("6C0D1EB1-67F4-4181-9752-9CC90D6EFF88")
-        val RX_CHAR: UUID = UUID.fromString("214E1CD9-F397-4A0F-BB6C-ED1D8C7A38A5")
-        val TX_CHAR: UUID = UUID.fromString("7BA52139-0888-4234-A49D-0271E0F2A647")
-        val WAKE_CHAR: UUID = UUID.fromString("9A3F1C52-7E0B-4D8A-B1E6-2C5D4F7A8E31")
+        val SERVICE: UUID = UUID.fromString("BC1FD1BB-300C-4CC7-AE50-2F5772B8D3AC")
+        val PSM_CHAR: UUID = UUID.fromString("CFBBD2FE-5FD7-42C4-BD45-B218935251D5")
+        val RX_CHAR: UUID = UUID.fromString("EC1F5F4B-5EC3-4706-A201-ACBC8B43726E")
+        val TX_CHAR: UUID = UUID.fromString("37953D4F-0D55-459E-87E9-FA1C4D92E7E5")
+        val WAKE_CHAR: UUID = UUID.fromString("3498DF12-8E89-426E-8098-345386A9E4DA")
         val CCCD: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
         const val TICK_MS = 5_000L
         fun short(addr: String) = "…" + addr.takeLast(5)

@@ -5,11 +5,11 @@ import CryptoKit
 import Foundation
 
 public enum TetherUUID {
-    public static let service = CBUUID(string: "5ABF5C3C-2BF1-4B1C-9E8E-5D153F835BD5")
-    public static let psm = CBUUID(string: "6C0D1EB1-67F4-4181-9752-9CC90D6EFF88")
-    public static let rx = CBUUID(string: "214E1CD9-F397-4A0F-BB6C-ED1D8C7A38A5")
-    public static let tx = CBUUID(string: "7BA52139-0888-4234-A49D-0271E0F2A647")
-    public static let wake = CBUUID(string: "9A3F1C52-7E0B-4D8A-B1E6-2C5D4F7A8E31")
+    public static let service = CBUUID(string: "BC1FD1BB-300C-4CC7-AE50-2F5772B8D3AC")
+    public static let psm = CBUUID(string: "CFBBD2FE-5FD7-42C4-BD45-B218935251D5")
+    public static let rx = CBUUID(string: "EC1F5F4B-5EC3-4706-A201-ACBC8B43726E")
+    public static let tx = CBUUID(string: "37953D4F-0D55-459E-87E9-FA1C4D92E7E5")
+    public static let wake = CBUUID(string: "3498DF12-8E89-426E-8098-345386A9E4DA")
 }
 
 /// Where the link keeps its long-term state (Keychain on iOS, a file for the Mac test tool).
