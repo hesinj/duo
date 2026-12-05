@@ -1,5 +1,6 @@
 package app.tether.client.screens
 
+import app.tether.client.update.Release as UpdateRelease
 import android.app.AlertDialog
 import android.content.ClipboardManager
 import android.content.Intent
@@ -26,7 +27,9 @@ class HelpScreenTest {
     private fun s(id: Int, vararg args: Any) = app.getString(id, *args)
     private lateinit var a: MainActivity
 
+    @org.junit.After fun duoResetUpdateRepo() { UpdateRelease.repoOverride = null }
     @Before fun setUp() {
+        UpdateRelease.repoOverride = "hesamnejati/duo"   // Duo: this screen's update tests need only with an update repository
         Screens.fresh()
         ClientFixture.paired()
         ClientFixture.data()

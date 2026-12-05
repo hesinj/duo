@@ -74,12 +74,10 @@ class HelpActivity : Screen() {
         val tools = card()
         row(tools, R.drawable.ic_ui_list_alt, Tone.NEUTRAL, getString(R.string.link_log), getString(R.string.ui_link_log_sub), end = chevron()) { showLinkLog() }
 
+        // Duo: About holds the developer, the original project and the licences; problems are shared as a report file.
         val project = card()
-        header(project, getString(R.string.ui_project))
-        row(project, R.drawable.ic_ui_code, Tone.ACCENT, getString(R.string.ui_github), getString(R.string.ui_github_sub),
-            end = icon(R.drawable.ic_ui_open_in_new)) { openWeb(REPO) }
-        row(project, R.drawable.ic_ui_bug_report, Tone.NEUTRAL, getString(R.string.ui_report_issue), getString(R.string.ui_report_issue_sub),
-            end = icon(R.drawable.ic_ui_open_in_new)) { openWeb(NEW_ISSUE) }
+        row(project, R.drawable.ic_tether, Tone.ACCENT, getString(R.string.duo_about), getString(R.string.duo_about_sub),
+            end = chevron()) { startActivity(android.content.Intent(this, AboutActivity::class.java)) }
         content.addView(muted(getString(R.string.ui_licence, versionName())).apply {
             textAlignment = View.TEXT_ALIGNMENT_CENTER; setPadding(0, dp(8), 0, dp(8))
         })

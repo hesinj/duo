@@ -1,5 +1,6 @@
 package app.tether.screens
 
+import app.tether.update.Release as UpdateRelease
 import android.Manifest
 import android.app.AlertDialog
 import android.app.NotificationManager
@@ -48,6 +49,7 @@ class PhoneMainScreenTest {
     private lateinit var c: ActivityController<MainActivity>
     private val a get() = c.get()
 
+    @org.junit.After fun duoResetUpdateRepo() { UpdateRelease.repoOverride = null }
     @Before fun setUp() {
         Screens.fresh()
         c = PhoneFixture.open(MainActivity::class.java)
@@ -175,6 +177,7 @@ class PhoneMainScreenTest {
     // ------------------------------------------------------------------ Settings
 
     @Test fun settingsHasMicCallScreenUpdatesAndLanguage() {
+        UpdateRelease.repoOverride = "hesamnejati/duo"   // Duo: update buttons show only with an update repository
         val set = PhoneFixture.open(SettingsActivity::class.java).get()
         assertTrue(texts(set).toString(), has(set, s(R.string.ui_mic_out_choice)))
         assertEquals(MicPath.Setting.AUTO, app.hub.audio.mic)

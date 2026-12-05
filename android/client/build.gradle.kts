@@ -27,7 +27,9 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.tether.client"
+        applicationId = "com.hesamnejati.duo.client"   // Duo: its own id, so it installs next to Tether instead of over it
+        // Duo: the GitHub repository ("owner/name") the in-app updater follows; empty turns updates off.
+        buildConfigField("String", "UPDATE_REPO", "\"${localProps.getProperty("duo.updateRepo") ?: ""}\"")
         minSdk = 29          // L2CAP connection-oriented channels (BluetoothDevice.createInsecureL2capChannel)
         targetSdk = 36
         versionCode = tetherVersionCode
@@ -51,6 +53,7 @@ android {
             signingConfig = signingConfigs.findByName("own") ?: signingConfigs.getByName("debug")
         }
     }
+    buildFeatures { buildConfig = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

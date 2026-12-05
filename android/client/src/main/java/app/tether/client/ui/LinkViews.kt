@@ -64,7 +64,7 @@ internal class LinkViews(private val context: Context) {
     }
 
     fun card(padding: Int = 0, margin: Int = gap) = column().apply {
-        background = shape(surface, radius)
+        background = shape(surface, radius).also { (it as? android.graphics.drawable.GradientDrawable)?.setStroke(context.dp(1), context.getColor(R.color.stroke)) }   // Duo: outline
         setPadding(context.dp(padding), context.dp(padding), context.dp(padding), context.dp(padding))
         layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = context.dp(margin) }
     }

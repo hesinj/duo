@@ -164,7 +164,7 @@ final class LinkUITests: TetherUITestCase {
         // Not paired: the app starts on the Link tab with the setup steps.
         wait(text("Connect your Android phone"), "no setup guide on first launch")
         wait(element("link.scan"))
-        scrollTo(text("Set up Tether on Android"))
+        scrollTo(text("Set up Duo on Android"))
         scrollTo(text("Show the pairing code"))
         scrollTo(text("Scan with this device"))
         XCTAssertFalse(element("link.unpair").exists, "Unpair shows while not paired")

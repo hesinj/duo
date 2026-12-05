@@ -38,7 +38,7 @@ abstract class Screen : Activity() {
     protected lateinit var content: LinearLayout
     protected lateinit var bottom: LinearLayout
     protected val main = Handler(Looper.getMainLooper())
-    protected val updater by lazy { Updater.get(this, "Tether-A54") }
+    protected val updater by lazy { Updater.get(this, "Duo") }
     private val refresh: () -> Unit = { main.post { if (!isFinishing) render() } }
 
     enum class Tone { ACCENT, OK, WARN, BAD, NEUTRAL }
@@ -127,6 +127,9 @@ abstract class Screen : Activity() {
     protected fun topBar(title: String, back: Boolean, vararg actions: Pair<Int, () -> Unit>) {
         val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(56) }
         if (back) bar.addView(iconButton(R.drawable.ic_ui_arrow_back, R.color.text, getString(R.string.ui_back)) { finish() })
+        else bar.addView(ImageView(this).apply {   // Duo: the logo next to the name on Home
+            setImageResource(R.mipmap.ic_launcher); importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginStart = dp(4); marginEnd = dp(6) })
         bar.addView(text(title, if (back) 16f else 22f, medium = true).apply {
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = if (back) dp(4) else dp(4) }
         })
@@ -146,7 +149,9 @@ abstract class Screen : Activity() {
     protected fun card(parent: LinearLayout = content, tone: Tone? = null): LinearLayout = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(16), dp(12), dp(16), dp(12))
-        background = if (tone == null) shape(R.color.surface, 20) else toneShape(tone, 20, 36)
+        // Duo: a hairline outline lifts the card off the page in the light theme as well as the dark one.
+        background = if (tone == null) shape(R.color.surface, 24).apply { setStroke(dp(1), col(R.color.stroke)) }
+            else toneShape(tone, 24, 36)
         parent.addView(this, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
     }
 
@@ -223,7 +228,9 @@ abstract class Screen : Activity() {
     protected fun primary(t: String, parent: LinearLayout = bottom, onClick: () -> Unit) = parent.addView(
         text(t, 16f, R.color.background, medium = true).apply {
             gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER; minHeight = dp(48)
-            setPadding(dp(16), dp(12), dp(16), dp(12)); background = shape(R.color.accent, 24)
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(col(R.color.accent), col(R.color.accent2)))
+                .apply { cornerRadius = dp(24).toFloat() }   // Duo: the brand gradient
             foreground = ripple(false); isClickable = true; setOnClickListener { onClick() }
             accessibilityDelegate = ButtonRole
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
@@ -386,14 +393,15 @@ abstract class Screen : Activity() {
 
     protected fun versionName(): String = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "?"
 
-    /** The footer line with the version and a link to the project on GitHub. */
+    /** Duo: the footer line with the version and the developer; it opens About (credit, original project, licences). */
     protected fun githubFooter(parent: LinearLayout = content) = parent.addView(
-        text(getString(R.string.ui_footer_github, versionName()), 12f, R.color.muted).apply {
+        text(getString(R.string.duo_footer, versionName()), 12f, R.color.muted).apply {
             gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER; minHeight = dp(48)
             setPadding(dp(16), dp(12), dp(16), dp(12)); background = ripple(false)
-            val d = getDrawable(R.drawable.ic_ui_code)!!.mutate().apply { setTint(col(R.color.muted)); setBounds(0, 0, dp(16), dp(16)) }
+            val d = getDrawable(R.drawable.ic_tether)!!.mutate().apply { setTint(col(R.color.muted)); setBounds(0, 0, dp(16), dp(16)) }
             setCompoundDrawablesRelative(d, null, null, null); compoundDrawablePadding = dp(6)
-            setOnClickListener { openWeb(REPO) }
+            setOnClickListener { startActivity(Intent(this@Screen, AboutActivity::class.java)) }
+            accessibilityDelegate = ButtonRole
         }, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = dp(4) })
 
     private fun ripple(borderless: Boolean) = TypedValue().let { tv ->
@@ -411,8 +419,8 @@ abstract class Screen : Activity() {
 
     companion object {
         private const val ROW = "row"
-        const val REPO = "https://github.com/amirwmr/tether"
-        const val NEW_ISSUE = "$REPO/issues/new/choose"
-        const val SETUP_GUIDE = "$REPO/blob/main/docs/INSTALL.md"
+        /** Duo is based on Tether: its repository (credited on About) and its setup guide, which applies as is. */
+        const val UPSTREAM = "https://github.com/amirwmr/tether"
+        const val SETUP_GUIDE = "$UPSTREAM/blob/main/docs/INSTALL.md"
     }
 }

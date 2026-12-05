@@ -1,6 +1,7 @@
 package app.tether.client.ui
 
 import app.tether.client.model.BatteryAlert
+import app.tether.client.update.Release
 import app.tether.client.report.ClientReport
 import app.tether.client.report.ReportUi
 import app.tether.client.update.UpdateUi
@@ -56,7 +57,7 @@ class MainActivity : Activity() {
     private val tabs = ArrayList<TabView>()
     private var tab = TAB_KEYPAD
     private val listener: () -> Unit = { render() }
-    private val updater by lazy { Updater.get(this, "Tether-Client") }
+    private val updater by lazy { Updater.get(this, "Duo-Client") }
     private var query = ""
     private var number = StringBuilder()
     private var list: ListView? = null
@@ -1269,14 +1270,21 @@ class MainActivity : Activity() {
             button(getString(R.string.report_title), Look.TONAL) { ReportUi.send(this) { ClientReport.build(app) } },
         ))
         me.addView(label(getString(R.string.report_hint), R.color.muted, 13f))
-        // Updates from GitHub Releases (#19), as on the Android phone: only when asked, or once a day if turned on.
-        me.addView(row(
-            *(UpdateUi.button(this, updater)?.let { t ->
-                arrayOf(button(t, Look.TONAL) { UpdateUi.onTap(this, updater, app.calls.hasCalls) })
-            } ?: emptyArray()),
-            button(UpdateUi.dailyButton(this, updater), Look.OUTLINED) { updater.daily = !updater.daily },
-        ))
-        UpdateUi.status(this, updater)?.let { me.addView(label(it, R.color.muted, 13f)) }
+        // Duo: the developer, the original project and the licences.
+        me.addView(row(button(getString(R.string.duo_about), Look.OUTLINED, iconId = R.drawable.ic_tether) {
+            startActivity(Intent(this, AboutActivity::class.java))
+        }))
+        // Duo: the update buttons only when an update repository is set (duo.updateRepo).
+        if (Release.enabled) {
+            // Updates from GitHub Releases (#19), as on the Android phone: only when asked, or once a day if turned on.
+            me.addView(row(
+                *(UpdateUi.button(this, updater)?.let { t ->
+                    arrayOf(button(t, Look.TONAL) { UpdateUi.onTap(this, updater, app.calls.hasCalls) })
+                } ?: emptyArray()),
+                button(UpdateUi.dailyButton(this, updater), Look.OUTLINED) { updater.daily = !updater.daily },
+            ))
+            UpdateUi.status(this, updater)?.let { me.addView(label(it, R.color.muted, 13f)) }
+        }
         me.addView(row(
             button(getString(R.string.link_log), Look.TONAL) { showLog() },
             *(if (connected) arrayOf(button(getString(R.string.selftest), Look.TONAL) { s.runSelftest() }) else emptyArray()),

@@ -9,6 +9,7 @@ import org.junit.Test
 
 /** The update rules: only the official repository, stable tags, this app's exact APK and SHA256SUMS (#19). */
 class ReleaseTest {
+    init { Release.repoOverride = "amirwmr/tether" }   // Duo builds have no update repository by default
     private val base = "https://github.com/amirwmr/tether/releases/download/v1.3.0"
 
     private fun asset(name: String, url: String = "$base/$name", size: Long = 12_000_000) =

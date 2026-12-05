@@ -2,9 +2,8 @@
 # the Swift API reference (DocC) under /swift and the Kotlin API reference (Dokka) under /kotlin.
 # Pages must be set to "GitHub Actions" as its source in the repository settings.
 name: Docs
+# Duo: manual only, so pushes don't spend GitHub Actions minutes.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

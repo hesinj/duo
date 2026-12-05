@@ -11,10 +11,10 @@
     <string name="answer">Yanıtla</string>
     <string name="battery">Pil %%%1$d%2$s</string>
     <string name="audio_unavailable">Arama sesi bu Android telefonda kullanılamıyor: Android 11 veya üstü gerekir. Aramalar yine burada yanıtlanır, yapılır ve bitirilir, ancak Android telefondan duyar ve konuşursunuz.</string>
-    <string name="audio_blocked">Bu Android telefonun yazılımı Tether\'a arama sesi vermiyor (arama ona sessizlik gibi geliyor). Aramalar yine burada yanıtlanır, yapılır ve bitirilir, ancak Android telefondan duyar ve konuşursunuz. Bir sistem güncellemesi veya aramayı duyan bir öz test arama sesini yeniden açar. Telefonun kendi aramalarında da ses yoksa telefonu bir kez yeniden başlatın.</string>
+    <string name="audio_blocked">Bu Android telefonun yazılımı Duo\'a arama sesi vermiyor (arama ona sessizlik gibi geliyor). Aramalar yine burada yanıtlanır, yapılır ve bitirilir, ancak Android telefondan duyar ve konuşursunuz. Bir sistem güncellemesi veya aramayı duyan bir öz test arama sesini yeniden açar. Telefonun kendi aramalarında da ses yoksa telefonu bir kez yeniden başlatın.</string>
     <string name="helper_why_wifi">Şu anda arama sesi yok: Android telefon Wi-Fi\'da değil, bu yüzden ses yardımcısını başlatamıyor (kablosuz hata ayıklama Wi-Fi gerektirir). Onu Wi-Fi\'a bağlayın veya üzerinde TCP hata ayıklamayı kurun (Kurulum).</string>
     <string name="helper_stops_on_unplug">USB kablosunu çıkarmak arama sesini durdurur: Android telefon USB hata ayıklamayı yeniden başlatır ve Wi-Fi olmadan ses yardımcısı geri gelmez. Kabloyu çıkardıktan sonra orada Wi-Fi\'ı birkaç saniye açın.</string>
-    <string name="helper_needs_wifi">Android telefon Wi-Fi\'dan ayrılırsa arama sesi durur. Korumak için orada USB hata ayıklamayı açın: Tether › Arama sesi › USB hata ayıklamayı aç.</string>
+    <string name="helper_needs_wifi">Android telefon Wi-Fi\'dan ayrılırsa arama sesi durur. Korumak için orada USB hata ayıklamayı açın: Duo › Arama sesi › USB hata ayıklamayı aç.</string>
     <string name="block">Engelle</string>
     <string name="bt_tethering">Bluetooth ile internet paylaşımı</string>
     <string name="call">Ara</string>
@@ -57,7 +57,7 @@
     <string name="delete">Sil</string>
     <string name="delete_conversation">Konuşmayı sil</string>
     <string name="delete_conversation_confirm">Bu konuşma Android telefonda silinsin mi?</string>
-    <string name="dial_with">Tether Client ile ara</string>
+    <string name="dial_with">Duo Client ile ara</string>
     <string name="edit">Düzenle</string>
     <string name="end_call">Aramayı bitir</string>
     <string name="err_call_failed">Arama başarısız</string>
@@ -100,11 +100,11 @@
     <string name="not_delivered">İletilmedi</string>
     <string name="pair">Eşleştir</string>
     <string name="pair_again">Yeniden eşleştir</string>
-    <string name="pair_bad_code">Bu bir Tether eşleştirme kodu değil.</string>
+    <string name="pair_bad_code">Bu bir Duo eşleştirme kodu değil.</string>
     <string name="pair_manual_hint">Veya kodu yapıştırın: tether1:…</string>
     <string name="pair_no_camera">Kamera yok: kodu aşağıya yapıştırın.</string>
-    <string name="pair_scan_hint">SIM kartların takılı olduğu Android telefonda Tether\'ı açın ve iPhone\'u eşleştir\'e dokunun, sonra bu kamerayı koda tutun.</string>
-    <string name="pair_guide">1. Tether\'ı SIM kartların takılı olduğu Android telefona yükleyin ve Kurulum adımlarını tamamlayın.
+    <string name="pair_scan_hint">SIM kartların takılı olduğu Android telefonda Duo\'ı açın ve iPhone\'u eşleştir\'e dokunun, sonra bu kamerayı koda tutun.</string>
+    <string name="pair_guide">1. Duo\'ı SIM kartların takılı olduğu Android telefona yükleyin ve Kurulum adımlarını tamamlayın.
 2. Orada iPhone\'u eşleştir\'e dokunun: 5 dakika boyunca bir QR kod görünür.
 3. Burada kameraya izin verin ve koda tutun (veya kodu aşağıya yapıştırın).
 4. Sorulduğunda yakındaki cihazlara (Bluetooth), telefona, mikrofona ve bildirimlere izin verin: bağlantıyı, aramaları, arama sesini ve yeni mesajları bunlar taşır.</string>
@@ -154,7 +154,7 @@
     <string name="mic_unavailable">Bu telefonun mikrofonu açılamadı: karşı taraf sizi duyamıyor.</string>
     <string name="mic_silent">Bu telefonun mikrofonu ses vermiyor: karşı taraf sizi duymayabilir.</string>
     <string name="report_title">Sorun raporu gönder</string>
-    <string name="report_hint">Eşleştirme, bağlantı, aramalar, arama sesi veya mesajlarla ilgili bir sorunu bulmak için gereken her şeyi içeren tek bir dosya. Telefon numaraları, adlar, mesaj metinleri, e-posta, adresler ve anahtarlar çıkarılır. GitHub\'daki sorun kaydınıza ekleyin.</string>
+    <string name="report_hint">Eşleştirme, bağlantı, aramalar, arama sesi veya mesajlarla ilgili bir sorunu bulmak için gereken her şeyi içeren tek bir dosya. Telefon numaraları, adlar, mesaj metinleri, e-posta, adresler ve anahtarlar çıkarılır. Geliştiriciye gönderin.</string>
     <string name="report_preparing">Rapor hazırlanıyor…</string>
     <string name="report_ready">Rapor hazır (%1$d KB). Telefon numaraları, adlar, mesaj metinleri, e-posta, adresler ve anahtarlar çıkarıldı; göndermeden önce lütfen göz atın.</string>
     <string name="report_failed">Rapor oluşturulamadı: %1$s</string>
@@ -166,21 +166,21 @@
     <string name="use_phone_app">Aramalar için Telefon uygulamasını kullan</string>
     <string name="phone_app_off">Aramalar bu uygulamanın kendi arama ekranında çalar ve sürer.</string>
     <string name="phone_app_ready">Aramalar bu telefonun Telefon uygulamasında; arama ekranı, tuş takımı, kişileri ve arama geçmişiyle çalar.</string>
-    <string name="phone_app_turn_on">Bir adım kaldı: Telefon uygulamasının arama hesaplarında Tether\'ı açın. O zamana kadar aramalar bu uygulamanın kendi arama ekranını kullanır.</string>
+    <string name="phone_app_turn_on">Bir adım kaldı: Telefon uygulamasının arama hesaplarında Duo\'ı açın. O zamana kadar aramalar bu uygulamanın kendi arama ekranını kullanır.</string>
     <string name="phone_app_turn_on_some">Telefon uygulamasının arama hesaplarında henüz açılmadı: %1$s. Bunlardaki aramalar bu uygulamanın kendi arama ekranını kullanır.</string>
     <string name="phone_app_open_accounts">Arama hesaplarını aç</string>
-    <string name="phone_app_permission">Telefon aramalarına izin verin; böylece Tether hangi arama hesaplarının açık olduğunu görebilir, kendi tuş takımından Telefon uygulaması üzerinden arayabilir ve Telefon uygulamasının arama ekranını açabilir.</string>
+    <string name="phone_app_permission">Telefon aramalarına izin verin; böylece Duo hangi arama hesaplarının açık olduğunu görebilir, kendi tuş takımından Telefon uygulaması üzerinden arayabilir ve Telefon uygulamasının arama ekranını açabilir.</string>
     <string name="phone_account_description">SIM kartlı Android telefonunuz üzerinden aramalar</string>
     <string name="allow_phone_calls">Telefon aramalarına izin ver</string>
-    <string name="full_screen_off">Tether\'ın kendi arama ekranındaki gelen aramalar ekranı uyandıramaz: Tether için tam ekran bildirimler kapalı.</string>
+    <string name="full_screen_off">Duo\'ın kendi arama ekranındaki gelen aramalar ekranı uyandıramaz: Duo için tam ekran bildirimler kapalı.</string>
     <string name="full_screen_allow">Tam ekran bildirimlere izin ver</string>
     <string name="move_to_phone_app">Telefon uygulamasına taşı</string>
     <string name="open_phone_app_screen">Telefon uygulamasının arama ekranı</string>
-    <string name="call_not_in_phone_app">Bu arama Tether\'ın kendi ekranında: Telefon uygulamasında hiçbir Tether arama hesabı açık değil.</string>
+    <string name="call_not_in_phone_app">Bu arama Duo\'ın kendi ekranında: Telefon uygulamasında hiçbir Duo arama hesabı açık değil.</string>
     <string name="call_on_other_device">Başka bir cihazda arama</string>
     <string name="ussd_button">USSD kodları</string>
     <string name="ussd_title">Operatör kodları (USSD)</string>
-    <string name="ussd_note">*123# gibi bir kodu Android telefonun SIM\'inde çalıştırır ve operatörün yanıtını gösterir. Her kod için bir yanıt: bir menüyü yanıtlamak için seçiminizi yazın, Tether onu taşıyan yeni bir kod gönderir (*123# ardından 2, *123*2# gönderir); çoğu operatör bunu kabul eder.</string>
+    <string name="ussd_note">*123# gibi bir kodu Android telefonun SIM\'inde çalıştırır ve operatörün yanıtını gösterir. Her kod için bir yanıt: bir menüyü yanıtlamak için seçiminizi yazın, Duo onu taşıyan yeni bir kod gönderir (*123# ardından 2, *123*2# gönderir); çoğu operatör bunu kabul eder.</string>
     <string name="ussd_hint">*123# gibi bir kod</string>
     <string name="ussd_send">Gönder</string>
     <string name="ussd_waiting">Operatörün %1$s yanıtı bekleniyor…</string>
@@ -228,7 +228,7 @@
     <string name="link_latency_ms">%1$d ms</string>
     <string name="link_transport">Aktarım</string>
     <string name="link_network">Ağ</string>
-    <string name="link_network_transport">Tether Direct (%1$s)</string>
+    <string name="link_network_transport">Duo Direct (%1$s)</string>
     <string name="link_pairing">Eşleştirme</string>
     <string name="link_pairing_subtitle">Eşleştirilmiş telefonunuzu yönetin</string>
     <string name="link_diagnostics">Tanılama</string>
@@ -243,12 +243,12 @@
     <string name="update_checking">GitHub\'a son sürüm soruluyor…</string>
     <string name="update_up_to_date">%1$s en son sürüm.</string>
     <string name="update_available">%1$s sürümü çıktı (bu %2$s). Projenin GitHub Releases sayfasından gelir ve yüklenmeden önce SHA256SUMS ve uygulamanın imza anahtarıyla denetlenir.</string>
-    <string name="update_download_title">Tether %1$s</string>
+    <string name="update_download_title">Duo %1$s</string>
     <string name="update_downloading">%1$s indiriliyor… %%%2$d</string>
     <string name="update_verifying">İndirme denetleniyor…</string>
     <string name="update_ready">%1$s sürümü indirildi ve denetlendi. Android yüklemeden önce size sorar.</string>
     <string name="update_installing">Android\'in yükleyicisi bekleniyor…</string>
-    <string name="update_permission">Android, Tether\'ın kendi güncellemelerini yükleyip yükleyemeyeceğini bir kez sorar. Sonraki sayfada izin verin, geri dönün ve Güncellemeyi yükle\'ye yeniden dokunun.</string>
+    <string name="update_permission">Android, Duo\'ın kendi güncellemelerini yükleyip yükleyemeyeceğini bir kez sorar. Sonraki sayfada izin verin, geri dönün ve Güncellemeyi yükle\'ye yeniden dokunun.</string>
     <string name="update_open_settings">Ayarları aç</string>
     <string name="update_wait_for_call">Önce aramayı bitirin: yükleme uygulamayı yeniden başlatır.</string>
     <string name="update_err_network">GitHub\'a ulaşılamadı. İnternet bağlantısını denetleyip yeniden deneyin.</string>
@@ -290,7 +290,7 @@
     <string name="schedule_pick">Tarih ve saat seç…</string>
     <string name="schedule_past">Bu zaman geçti. Daha sonraki bir zaman seçin.</string>
     <string name="schedule_type_first">Önce mesajı yazın, sonra zamanlamak için Gönder\'e basılı tutun.</string>
-    <string name="schedule_unavailable">Zamanlama için Android telefonun bağlı ve Tether uygulamasının güncel olması gerekir.</string>
+    <string name="schedule_unavailable">Zamanlama için Android telefonun bağlı ve Duo uygulamasının güncel olması gerekir.</string>
     <string name="schedule_send_now">Şimdi gönder</string>
     <string name="schedule_edit_text">Metni düzenle</string>
     <string name="schedule_delete_confirm">Bu zamanlanmış mesaj silinsin mi? Gönderilmeyecek.</string>
@@ -322,7 +322,7 @@
     <string name="first_call_setup">Arama kurulumu</string>
     <string name="first_call_disconnected">Arama kurulumunu kontrol etmek için SIM telefonuna yeniden bağlanın.</string>
     <string name="first_call_waiting">SIM telefonundan arama kurulumu bekleniyor.</string>
-    <string name="first_call_default_dialer">Test etmeden önce Tether\'i SIM telefonunda varsayılan telefon uygulaması yapın.</string>
+    <string name="first_call_default_dialer">Test etmeden önce Duo\'i SIM telefonunda varsayılan telefon uygulaması yapın.</string>
     <string name="first_call_audio_on_sim">Aramaları buradan yönetebilirsiniz. Arama sesi SIM telefonunda kalır.</string>
     <string name="first_call_helper_wifi">Ses yardımcısını başlatmak için SIM telefonunu Wi-Fi\'a bağlayın.</string>
     <string name="first_call_helper_stopped">Arama sesini burada test etmek için SIM telefonunda ses yardımcısını başlatın.</string>

@@ -1,6 +1,7 @@
 package app.tether.ui
 
 import app.tether.audio.CallForwardMemory
+import app.tether.update.Release
 import android.content.res.ColorStateList
 import android.os.Build
 import android.view.Gravity
@@ -27,16 +28,21 @@ class SettingsActivity : Screen() {
                 app.prefs.edit().putBoolean(Hub.PREF_CALL_SCREEN, on).apply()
             })
 
-        // Updates from GitHub Releases (#19): only when asked, or once a day if turned on.
+        // Updates from GitHub Releases (#19): only when asked, or once a day if turned on. Duo: shown only when an
+        // update repository is set (duo.updateRepo), otherwise just the version.
         val up = card()
         header(up, getString(R.string.ui_updates))
-        row(up, R.drawable.ic_ui_download, Tone.NEUTRAL, getString(R.string.ui_version, versionName()), UpdateUi.status(this, updater))
-        UpdateUi.button(this, updater)?.let { t ->
-            up.addView(chip(t) { UpdateUi.onTap(this, updater, CallRegistry.active().isNotEmpty()) },
-                LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(4); bottomMargin = dp(8) })
+        if (!Release.enabled) row(up, R.drawable.ic_ui_download, Tone.NEUTRAL, getString(R.string.ui_version, versionName()))
+        else {
+            row(up, R.drawable.ic_ui_download, Tone.NEUTRAL, getString(R.string.ui_version, versionName()), UpdateUi.status(this, updater))
+            UpdateUi.button(this, updater)?.let { t ->
+                up.addView(chip(t) { UpdateUi.onTap(this, updater, CallRegistry.active().isNotEmpty()) },
+                    LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(4); bottomMargin = dp(8) })
+            }
+            row(up, null, Tone.NEUTRAL, getString(R.string.ui_daily_check),
+                end = toggle(updater.daily, getString(R.string.ui_daily_check)) { on -> updater.daily = on })
+
         }
-        row(up, null, Tone.NEUTRAL, getString(R.string.ui_daily_check),
-            end = toggle(updater.daily, getString(R.string.ui_daily_check)) { on -> updater.daily = on })
 
         val lang = card()
         header(lang, getString(R.string.ui_language))

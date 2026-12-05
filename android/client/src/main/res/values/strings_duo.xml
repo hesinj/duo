@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Duo's own strings (About, footer). -->
+<resources>
+    <string name="duo_about">About Duo</string>
+    <string name="duo_about_sub">Developer, original project, licences</string>
+    <string name="duo_tagline">Your SIM phone\'s calls and texts on your other phone</string>
+    <string name="duo_developer">Developed by</string>
+    <string name="duo_developer_name">Hesam Nejati</string>
+    <string name="duo_based_on">Based on</string>
+    <string name="duo_based_on_title">Tether, open source (MIT)</string>
+    <string name="duo_based_on_sub">github.com/amirwmr/tether</string>
+    <string name="duo_licences">Licences</string>
+    <string name="duo_licences_body">Duo is a modified version of Tether. Copyright (c) 2026 The Tether authors; Duo changes Copyright (c) 2026 Hesam Nejati. Both under the MIT licence: free to use, change and share, provided this notice stays with the software, and without warranty.\n\nLibraries: Concentus (BSD 3-Clause), ZXing (Apache-2.0), libadb-android (Apache-2.0), spake2-java (LGPL-3.0), Conscrypt (Apache-2.0), Bouncy Castle (MIT-style), Kotlin (Apache-2.0), Material Symbols (Apache-2.0).</string>
+    <string name="duo_footer">Duo %1$s · by Hesam Nejati</string>
+    <string name="duo_version">Version %1$s</string>
+</resources>

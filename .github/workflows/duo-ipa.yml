@@ -1,0 +1,43 @@
+# Duo: builds the iPhone app as an unsigned .ipa on GitHub's macOS runner, for people without a Mac.
+# Run it from the repository's Actions tab (Build Duo IPA › Run workflow); the IPA is in the run's "Artifacts".
+# Install it from Windows with Sideloadly, AltStore or SideStore and your own Apple ID (they sign it); see
+# docs/INSTALL.md section 4.
+name: Build Duo IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Newest Xcode
+        run: |
+          x=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)
+          echo "DEVELOPER_DIR=$x/Contents/Developer" >> "$GITHUB_ENV"
+      - name: XcodeGen
+        run: brew install xcodegen && cd ios && xcodegen generate --quiet
+      - name: iPhone app (Release, unsigned)
+        working-directory: ios
+        run: >
+          xcodebuild -project Tether.xcodeproj -scheme Tether -configuration Release
+          -destination 'generic/platform=iOS' -derivedDataPath build-release -skipMacroValidation
+          CODE_SIGNING_ALLOWED=NO build -quiet
+      - name: Package the IPA
+        run: |
+          app=$(find ios/build-release/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)
+          version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")
+          /usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' -c 'Print CFBundleDisplayName' "$app/Info.plist"
+          mkdir -p work/Payload dist
+          cp -R "$app" work/Payload/
+          (cd work && zip -qry "../dist/Duo-$version-unsigned.ipa" Payload)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Duo-iPhone
+          path: dist/
+          if-no-files-found: error

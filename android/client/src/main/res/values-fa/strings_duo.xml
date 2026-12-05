@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="duo_about">دربارهٔ دوو</string>
+    <string name="duo_about_sub">سازنده، پروژهٔ اصلی، مجوزها</string>
+    <string name="duo_tagline">تماس و پیامک گوشی سیم‌کارت‌دار روی گوشی دیگرتان</string>
+    <string name="duo_developer">ساخته‌شده توسط</string>
+    <string name="duo_based_on">بر پایهٔ</string>
+    <string name="duo_based_on_title">پروژهٔ متن‌باز Tether با مجوز MIT</string>
+    <string name="duo_developer_name">حسام نجاتی</string>
+    <string name="duo_licences">مجوزها</string>
+    <string name="duo_licences_body">دوو نسخهٔ تغییریافتهٔ Tether است. حق نشر (c) ۲۰۲۶ سازندگان Tether؛ تغییرات دوو، حق نشر (c) ۲۰۲۶ حسام نجاتی. هر دو با مجوز MIT: استفاده، تغییر و انتشار آزاد است، به شرط آنکه این یادداشت همراه نرم‌افزار بماند، و بدون هیچ ضمانتی.\n\nکتابخانه‌ها: Concentus (BSD 3-Clause)، ZXing (Apache-2.0)، libadb-android (Apache-2.0)، spake2-java (LGPL-3.0)، Conscrypt (Apache-2.0)، Bouncy Castle (شبیه MIT)، Kotlin (Apache-2.0)، Material Symbols (Apache-2.0).</string>
+    <string name="duo_footer">دوو %1$s · ساختهٔ حسام نجاتی</string>
+    <string name="duo_version">نسخهٔ %1$s</string>
+</resources>

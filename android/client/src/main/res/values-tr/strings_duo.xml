@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="duo_about">Duo hakkında</string>
+    <string name="duo_about_sub">Geliştirici, asıl proje, lisanslar</string>
+    <string name="duo_tagline">SIM\'li telefonunuzun aramaları ve mesajları diğer telefonunuzda</string>
+    <string name="duo_developer">Geliştiren</string>
+    <string name="duo_based_on">Temeli</string>
+    <string name="duo_based_on_title">Tether, açık kaynak (MIT)</string>
+    <string name="duo_developer_name">Hesam Nejati</string>
+    <string name="duo_licences">Lisanslar</string>
+    <string name="duo_licences_body">Duo, Tether\'in değiştirilmiş bir sürümüdür. Telif hakkı (c) 2026 Tether geliştiricileri; Duo değişiklikleri telif hakkı (c) 2026 Hesam Nejati. İkisi de MIT lisanslı: bu not yazılımla birlikte kaldıkça kullanmak, değiştirmek ve paylaşmak serbesttir; hiçbir garanti yoktur.\n\nKütüphaneler: Concentus (BSD 3-Clause), ZXing (Apache-2.0), libadb-android (Apache-2.0), spake2-java (LGPL-3.0), Conscrypt (Apache-2.0), Bouncy Castle (MIT benzeri), Kotlin (Apache-2.0), Material Symbols (Apache-2.0).</string>
+    <string name="duo_footer">Duo %1$s · Hesam Nejati</string>
+    <string name="duo_version">Sürüm %1$s</string>
+</resources>

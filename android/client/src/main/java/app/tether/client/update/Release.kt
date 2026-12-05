@@ -11,9 +11,15 @@ class Release(val version: String, val versionCode: Long, val apkName: String, v
               val sumsUrl: String) {
 
     companion object {
-        const val REPO = "amirwmr/tether"
-        const val LATEST_URL = "https://api.github.com/repos/$REPO/releases/latest"
-        private const val DOWNLOADS = "https://github.com/$REPO/releases/download"
+        /**
+         * Duo: the repository updates come from, "owner/name" (duo.updateRepo in android/local.properties). Empty, the
+         * default, turns the updater off: a fork must never install the upstream project's APKs.
+         */
+        val REPO: String get() = repoOverride ?: app.tether.client.BuildConfig.UPDATE_REPO
+        internal var repoOverride: String? = null   // tests
+        val enabled: Boolean get() = REPO.isNotBlank()
+        val LATEST_URL: String get() = "https://api.github.com/repos/$REPO/releases/latest"
+        private val DOWNLOADS: String get() = "https://github.com/$REPO/releases/download"
         const val SUMS = "SHA256SUMS"
         private const val MAX_APK_BYTES = 200L * 1024 * 1024
         private val STABLE_TAG = Regex("""v(\d{1,4})\.(\d{1,2})\.(\d{1,2})""")

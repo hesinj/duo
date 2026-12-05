@@ -1,5 +1,6 @@
 package app.tether.client.screens
 
+import app.tether.client.update.Release as UpdateRelease
 import android.app.AlertDialog
 import android.widget.EditText
 import android.widget.ListView
@@ -21,6 +22,7 @@ import app.tether.client.screens.Screens.started
 import app.tether.client.screens.Screens.tap
 import app.tether.client.screens.Screens.tapRow
 import app.tether.client.screens.Screens.texts
+import app.tether.client.ui.AboutActivity
 import app.tether.client.ui.ChipsActivity
 import app.tether.client.ui.FolderActivity
 import app.tether.client.ui.MainActivity
@@ -44,6 +46,7 @@ class MainScreenTest {
     private fun s(id: Int, vararg args: Any) = app.getString(id, *args)
     private lateinit var a: MainActivity
 
+    @org.junit.After fun duoResetUpdateRepo() { UpdateRelease.repoOverride = null }
     @Before fun setUp() {
         Screens.fresh()
         ClientFixture.paired()
@@ -258,6 +261,7 @@ class MainScreenTest {
     }
 
     @Test fun diagnosticsHasReportUpdatesAndLog() {
+        UpdateRelease.repoOverride = "hesamnejati/duo"   // Duo: update buttons show only with an update repository
         tab(R.string.tab_link)
         tap(a, s(R.string.link_diagnostics))
         for (t in listOf(R.string.report_title, R.string.update_check, R.string.update_daily_on, R.string.link_log))
@@ -288,6 +292,7 @@ class MainScreenTest {
     }
 
     @Test fun theDailyUpdateCheckTurnsOnAndOff() {
+        UpdateRelease.repoOverride = "hesamnejati/duo"   // Duo: update buttons show only with an update repository
         tab(R.string.tab_link)
         tap(a, s(R.string.link_diagnostics))
         tap(a, s(R.string.update_daily_on))
@@ -317,5 +322,14 @@ class MainScreenTest {
         assertTrue(d.listView.adapter.count >= 2)
         d.listView.performItemClick(d.listView.adapter.getView(1, null, d.listView), 1, 1); Screens.idle()
         assertEquals(BatteryAlert.CHOICES[1], app.notifier.batteryAlert)
+    }
+
+    /** Duo: without an update repository there is nothing to check (never Tether's releases); About is there. */
+    @Test fun noUpdateRepositoryMeansNoUpdateButtonsButAbout() {
+        tab(R.string.tab_link)
+        tap(a, s(R.string.link_diagnostics))
+        assertTrue(texts(a).toString(), !has(a, s(R.string.update_check)) && !has(a, s(R.string.update_daily_on)))
+        tap(a, s(R.string.duo_about))
+        assertEquals(AboutActivity::class.java.name, started()?.component?.className)
     }
 }

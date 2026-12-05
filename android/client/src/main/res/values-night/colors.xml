@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dark first: these are the colors in both day and night mode. -->
+<!-- Duo, dark theme (the phone's night mode). -->
 <resources>
-    <color name="accent">#2FD3BE</color>
-    <color name="background">#0B0F10</color>
-    <color name="surface">#161C1D</color>
-    <color name="text">#ECF2F1</color>
-    <color name="muted">#8E9A98</color>
+    <color name="accent">#A08BFF</color>
+    <color name="accent2">#FF7AB0</color>
+    <color name="background">#0D0B1A</color>
+    <color name="surface">#1A1730</color>
+    <color name="stroke">#2A2548</color>
+    <color name="text">#F1EEFF</color>
+    <color name="muted">#9C96BC</color>
     <color name="ok">#4CD787</color>
     <color name="warn">#F0B03F</color>
-    <color name="bad">#FF5F57</color>
+    <color name="bad">#FF5F6D</color>
     <bool name="light_bars">false</bool>
 </resources>

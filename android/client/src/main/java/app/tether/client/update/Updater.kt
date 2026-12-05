@@ -62,7 +62,7 @@ class Updater private constructor(private val ctx: Context, private val apkPrefi
 
     /** Called when the app's main screen opens: checks if the daily check is on and the last check is a day old. */
     fun maybeCheckDaily() {
-        if (!daily || state != State.Idle) return
+        if (!Release.enabled || !daily || state != State.Idle) return   // Duo: no update repository, no checks
         val last = prefs.getLong(KEY_LAST, 0)
         if (System.currentTimeMillis() - last < DAY_MS) return
         check(quiet = true)

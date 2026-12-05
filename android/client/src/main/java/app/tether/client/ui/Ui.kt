@@ -67,7 +67,8 @@ fun Context.round(colorId: Int, sizeDp: Int) = GradientDrawable().apply { shape 
 fun Context.card() = LinearLayout(this).apply {
     orientation = LinearLayout.VERTICAL
     setPadding(dp(16), dp(12), dp(16), dp(12))
-    background = GradientDrawable().apply { setColor(col(R.color.surface)); cornerRadius = dp(16).toFloat() }
+    // Duo: softer corners and a hairline outline, so cards read in the light theme as well as the dark one.
+    background = GradientDrawable().apply { setColor(col(R.color.surface)); cornerRadius = dp(20).toFloat(); setStroke(dp(1), col(R.color.stroke)) }
     layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) }
 }
 
@@ -125,6 +126,17 @@ fun Context.avatar(name: String, photo: String?, sizeDp: Int = 40): View {
 fun Context.time(ms: Long): String = if (DateUtils.isToday(ms)) DateUtils.formatDateTime(this, ms, DateUtils.FORMAT_SHOW_TIME)
     else DateUtils.getRelativeTimeSpanString(ms, System.currentTimeMillis(), DateUtils.DAY_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE).toString()
 
+// ------------------------------------------------------------------ Duo: Solar Hijri dates in Persian
+
+/** True when the app speaks Persian: dates then use the Solar Hijri (Shamsi) calendar, as people there read them. */
+fun Context.persianCalendar() = resources.configuration.locales[0].language == "fa"
+private val SHAMSI = android.icu.util.ULocale("fa_IR@calendar=persian")
+/** [ms] in the Solar Hijri calendar with an ICU [pattern] ("EEEE d MMMM" → «شنبه ۱۵ آذر»). */
+fun jalali(ms: Long, pattern: String): String = android.icu.text.SimpleDateFormat(pattern, SHAMSI).format(java.util.Date(ms))
+private fun jalaliYear(ms: Long) = android.icu.util.Calendar.getInstance(SHAMSI).apply { timeInMillis = ms }.get(android.icu.util.Calendar.YEAR)
+/** Whether [ms] is in this Solar Hijri year (the year shows otherwise). */
+fun thisJalaliYear(ms: Long) = jalaliYear(ms) == jalaliYear(System.currentTimeMillis())
+
 /** The start of [ms]'s local day (groups calls and texts by day). */
 fun dayStart(ms: Long): Long = java.util.Calendar.getInstance().apply {
     timeInMillis = ms; set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0)
@@ -139,6 +151,7 @@ fun Context.dayName(day: Long): String {
     if (day == yesterday) return getString(R.string.recents_yesterday)
     val thisYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) ==
         java.util.Calendar.getInstance().apply { timeInMillis = day }.get(java.util.Calendar.YEAR)
+    if (persianCalendar()) return jalali(day, if (thisJalaliYear(day)) "EEEE d MMMM" else "EEEE d MMMM y")
     return DateUtils.formatDateTime(this, day, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY or
         if (thisYear) DateUtils.FORMAT_NO_YEAR else DateUtils.FORMAT_SHOW_YEAR)
 }
@@ -151,7 +164,7 @@ fun Context.scheduleDay(ms: Long): String {
     return when (day) {
         today -> getString(R.string.recents_today)
         dayStart(today + 36 * 3600_000L) -> getString(R.string.tomorrow)
-        else -> DateUtils.formatDateTime(this, ms, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_ALL or
+        else -> if (persianCalendar()) jalali(ms, if (thisJalaliYear(ms)) "EEE d MMMM" else "EEE d MMMM y") else DateUtils.formatDateTime(this, ms, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_ALL or
             if (thisYear) DateUtils.FORMAT_NO_YEAR else DateUtils.FORMAT_SHOW_YEAR)
     }
 }
@@ -184,6 +197,7 @@ fun Context.listDate(ms: Long): String {
         today - day < 6 * 86_400_000L + 3_600_000L && day != dayStart(today - 12 * 3600_000L) ->
             android.text.format.DateUtils.formatDateTime(this, ms, android.text.format.DateUtils.FORMAT_SHOW_WEEKDAY or android.text.format.DateUtils.FORMAT_ABBREV_WEEKDAY)
         day == dayStart(today - 12 * 3600_000L) -> getString(R.string.recents_yesterday)
+        persianCalendar() -> jalali(ms, if (thisJalaliYear(ms)) "d MMMM" else "y/MM/dd")
         java.util.Calendar.getInstance().apply { timeInMillis = ms }.get(java.util.Calendar.YEAR) == java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) ->
             android.text.format.DateUtils.formatDateTime(this, ms, android.text.format.DateUtils.FORMAT_SHOW_DATE or android.text.format.DateUtils.FORMAT_NO_YEAR or android.text.format.DateUtils.FORMAT_ABBREV_MONTH)
         else -> android.text.format.DateUtils.formatDateTime(this, ms, android.text.format.DateUtils.FORMAT_SHOW_DATE or android.text.format.DateUtils.FORMAT_NUMERIC_DATE)

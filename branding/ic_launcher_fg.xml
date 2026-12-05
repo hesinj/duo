@@ -1,0 +1,9 @@
+<!-- Duo icon (branding/make_logo.py): two overlapping phones, scaled into the adaptive-icon safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="21" android:translateY="21" android:scaleX="0.66" android:scaleY="0.66">
+        <path android:pathData="M35,18 H47 A9,9 0 0 1 56,27 V61 A9,9 0 0 1 47,70 H35 A9,9 0 0 1 26,61 V27 A9,9 0 0 1 35,18 Z" android:strokeColor="#FFC9BCFF" android:strokeWidth="6" />
+        <path android:pathData="M53,30 H65 A9,9 0 0 1 74,39 V73 A9,9 0 0 1 65,82 H53 A9,9 0 0 1 44,73 V39 A9,9 0 0 1 53,30 Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="44" android:startY="30" android:endX="74" android:endY="82" android:startColor="#FF8B6CFF" android:endColor="#FFFF6FA8" /></aapt:attr></path>
+        <path android:pathData="M55.3,36 H62.7 A1.3,1.3 0 0 1 64,37.3 V37.300000000000004 A1.3,1.3 0 0 1 62.7,38.6 H55.3 A1.3,1.3 0 0 1 54,37.300000000000004 V37.3 A1.3,1.3 0 0 1 55.3,36 Z" android:fillColor="#EBFFFFFF" />
+    </group>
+</vector>

@@ -1,10 +1,9 @@
 # Runs the automatic checks on every push and pull request: the same ones as tools/test-all.sh (except the privacy
 # scan's local-config values, which CI does not have). On-device checks are manual: tools/device-test.sh.
 name: CI
+# Duo: manual only, so pushes don't spend GitHub Actions minutes.
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:

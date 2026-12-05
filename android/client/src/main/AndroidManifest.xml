@@ -93,6 +93,7 @@
             android:name=".ui.ChipsActivity"
             android:exported="false" />
 
+        <activity android:name=".ui.AboutActivity" android:exported="false" />
         <activity
             android:name=".ui.FolderActivity"
             android:exported="false"

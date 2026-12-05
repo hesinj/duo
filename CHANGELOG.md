@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+## Duo 1.3.4-duo.1 — 2026-12-06
+
+First release of Duo, by Hesam Nejati, based on Tether 1.3.4 (MIT).
+
+- **Name and logo:** Duo (Persian: دوو) on Android and iPhone, with a new icon (two overlapping phones), a themed
+  monochrome icon and a matching notification glyph.
+- **New look:** violet brand palette with a real light theme next to the dark one (follows the phone's day/night
+  mode, system controls included), outlined cards, the brand gradient on the main button, the logo on Home.
+- **Persian calendar:** in Persian, the second-phone client shows day headers, conversation dates and scheduled-text
+  dates in the Solar Hijri calendar.
+- **About Duo** on both Android apps: developer, version, the original project and the licences.
+- **Own identity:** package names `com.hesamnejati.duo` and `com.hesamnejati.duo.client`, iOS bundle id
+  `com.hesamnejati.duo`, so Duo installs next to Tether.
+- **Fix:** the in-app updater followed Tether's GitHub releases; in a fork that offers the wrong app. It is now off
+  until `duo.updateRepo` names Duo's own repository, and the "report on GitHub" link (Tether's issue tracker) became
+  About; problem reports are still shared as a file.
+
 ## 1.3.4 — 2026-12-05
 
 ### Android phone
