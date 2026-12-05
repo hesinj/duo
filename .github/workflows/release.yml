@@ -3,9 +3,8 @@
 # provenance attestations, and altstore.json (an AltStore / SideStore source for the IPA, tools/altstore-source.py).
 # Tags are made by tools/release.sh; see docs/RELEASING.md.
 name: Release
+# Duo: manual only. Duo releases are made by hand (APKs from a local build, IPA from "Build Duo IPA").
 on:
-  push:
-    tags: ["v*.*.*"]
   workflow_dispatch:
     inputs:
       tag:
