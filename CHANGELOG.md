@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+## 1.4.0 — 2026-12-06
+
+Duo 1.4.0, by Hesam Nejati.
+
+- **Call rules** (SIM phone › Settings): block unknown callers, quiet hours (only favourites ring; a second call
+  within 3 minutes rings through) and decline with a text, each per SIM. They run on the SIM phone, so every device
+  follows them.
+- **Messenger notifications:** Bale, Eitaa, Rubika, Soroush, Shad, iGap, Telegram, WhatsApp and others on the
+  iPhone and the second Android phone, with Reply (extension `x.com.hesamnejati.notify/1`).
+- **Encrypted backup** of texts, call history, blocked numbers and Duo's settings (AES-256-GCM, password); texts
+  can be exported for "SMS Backup & Restore".
+- **iPhone:** Face ID / Touch ID lock, Jalali calendar with Persian digits, a widget and a Lock Screen Live Activity
+  with the Android phone's battery and signal, and several SIM phones (switch in the Link tab; the Android phone
+  advertises a 4-byte key tag so the right one links).
+- **Updates** inside the Android apps from github.com/hesinj/duo, and an AltStore / SideStore source:
+  `https://github.com/hesinj/duo/releases/latest/download/altstore.json`.
+- **Own signing key** for the APKs. Coming from 1.3.4-duo.1 (debug-signed), uninstall Duo once and pair again.
+- The Persian app name on iPhone is دوو (was «موبایل»).
+
 ## Duo 1.3.4-duo.1 — 2026-12-06
 
 First release of Duo, by Hesam Nejati, based on Tether 1.3.4 (MIT).
