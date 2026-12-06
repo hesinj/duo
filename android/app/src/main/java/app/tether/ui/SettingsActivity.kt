@@ -33,6 +33,8 @@ class SettingsActivity : Screen() {
             end = chevron()) { startActivity(android.content.Intent(this, CallRulesActivity::class.java)) }
         row(calls, R.drawable.ic_ui_devices, Tone.ACCENT, getString(R.string.duo_notify_title), getString(R.string.duo_notify_row_sub),
             end = chevron()) { startActivity(android.content.Intent(this, MessengersActivity::class.java)) }
+        row(calls, R.drawable.ic_ui_lock, Tone.ACCENT, getString(R.string.duo_backup_title), getString(R.string.duo_backup_row_sub),
+            end = chevron()) { startActivity(android.content.Intent(this, BackupActivity::class.java)) }
 
         // Updates from GitHub Releases (#19): only when asked, or once a day if turned on. Duo: shown only when an
         // update repository is set (duo.updateRepo), otherwise just the version.

@@ -43,4 +43,27 @@
     <string name="duo_notify_apps">Apps</string>
     <string name="duo_notify_none">None of the supported messengers is installed on this phone.</string>
     <string name="duo_notify_footer">New messages show on your paired iPhone or Android phone; reply there and Duo answers through the messenger on this phone. They travel only over the encrypted Bluetooth link.</string>
+    <string name="duo_backup_title">Backup</string>
+    <string name="duo_backup_row_sub">Texts and call history in an encrypted file</string>
+    <string name="duo_backup_make">Make a backup</string>
+    <string name="duo_backup_now">Back up now</string>
+    <string name="duo_backup_now_sub">All texts, call history, blocked numbers and Duo\'s settings, locked with a password you choose.</string>
+    <string name="duo_backup_restore">Restore</string>
+    <string name="duo_backup_restore_file">Open a backup file</string>
+    <string name="duo_backup_restore_sub">Brings back Duo\'s settings and blocked numbers, and lets you save the texts for restoring.</string>
+    <string name="duo_backup_restored">In this backup: %1$d texts, %2$d calls, %3$d blocked numbers.</string>
+    <string name="duo_backup_save_xml">Save texts for SMS Backup &amp; Restore</string>
+    <string name="duo_backup_xml_hint">Android lets only the default SMS app put messages back. Open the saved file in the free app SMS Backup &amp; Restore to restore them. That file is not encrypted: delete it afterwards.</string>
+    <string name="duo_backup_footer">Keep the password safe: without it nobody, not even you, can open the backup.</string>
+    <string name="duo_backup_password">Backup password</string>
+    <string name="duo_backup_password_again">The same password again</string>
+    <string name="duo_backup_password_hint">At least 6 characters.</string>
+    <string name="duo_backup_password_short">The password needs at least 6 characters.</string>
+    <string name="duo_backup_password_mismatch">The two passwords differ.</string>
+    <string name="duo_backup_saved">Backup saved</string>
+    <string name="duo_backup_restore_done">Backup opened: settings and blocked numbers restored</string>
+    <string name="duo_backup_xml_saved">Texts saved</string>
+    <string name="duo_backup_wrong_password">Wrong password, or the file is damaged</string>
+    <string name="duo_backup_not_backup">This is not a Duo backup file</string>
+    <string name="duo_backup_failed">The backup did not work. Try again.</string>
 </resources>

@@ -41,4 +41,27 @@
     <string name="duo_notify_apps">برنامه‌ها</string>
     <string name="duo_notify_none">هیچ‌کدام از پیام‌رسان‌های پشتیبانی‌شده روی این گوشی نصب نیست.</string>
     <string name="duo_notify_footer">پیام‌های تازه روی آیفون یا اندروید جفت‌شده نشان داده می‌شوند؛ همان‌جا جواب بدهید تا دوو از طریق پیام‌رسانِ همین گوشی بفرستد. پیام‌ها فقط از طریق اتصال رمزنگاری‌شدهٔ بلوتوث جابه‌جا می‌شوند.</string>
+    <string name="duo_backup_title">پشتیبان‌گیری</string>
+    <string name="duo_backup_row_sub">پیامک‌ها و تاریخچهٔ تماس در یک فایل رمزنگاری‌شده</string>
+    <string name="duo_backup_make">تهیهٔ نسخهٔ پشتیبان</string>
+    <string name="duo_backup_now">همین حالا پشتیبان بگیر</string>
+    <string name="duo_backup_now_sub">همهٔ پیامک‌ها، تاریخچهٔ تماس، شماره‌های مسدود و تنظیمات دوو، قفل‌شده با رمزی که خودتان انتخاب می‌کنید.</string>
+    <string name="duo_backup_restore">بازگردانی</string>
+    <string name="duo_backup_restore_file">باز کردن فایل پشتیبان</string>
+    <string name="duo_backup_restore_sub">تنظیمات دوو و شماره‌های مسدود را برمی‌گرداند و امکان ذخیرهٔ پیامک‌ها برای بازگردانی را می‌دهد.</string>
+    <string name="duo_backup_restored">در این پشتیبان: %1$d پیامک، %2$d تماس، %3$d شمارهٔ مسدود.</string>
+    <string name="duo_backup_save_xml">ذخیرهٔ پیامک‌ها برای SMS Backup &amp; Restore</string>
+    <string name="duo_backup_xml_hint">اندروید فقط به برنامهٔ پیامک پیش‌فرض اجازهٔ برگرداندن پیام‌ها را می‌دهد. فایل ذخیره‌شده را در برنامهٔ رایگان SMS Backup &amp; Restore باز کنید تا پیامک‌ها برگردند. این فایل رمزنگاری نشده است؛ بعد از کار پاکش کنید.</string>
+    <string name="duo_backup_footer">رمز را جای امنی نگه دارید: بدون آن هیچ‌کس، حتی خودتان، نمی‌تواند پشتیبان را باز کند.</string>
+    <string name="duo_backup_password">رمز پشتیبان</string>
+    <string name="duo_backup_password_again">تکرار همان رمز</string>
+    <string name="duo_backup_password_hint">دست‌کم ۶ نویسه.</string>
+    <string name="duo_backup_password_short">رمز باید دست‌کم ۶ نویسه باشد.</string>
+    <string name="duo_backup_password_mismatch">دو رمز یکی نیستند.</string>
+    <string name="duo_backup_saved">پشتیبان ذخیره شد</string>
+    <string name="duo_backup_restore_done">پشتیبان باز شد: تنظیمات و شماره‌های مسدود برگشتند</string>
+    <string name="duo_backup_xml_saved">پیامک‌ها ذخیره شدند</string>
+    <string name="duo_backup_wrong_password">رمز اشتباه است یا فایل آسیب دیده</string>
+    <string name="duo_backup_not_backup">این فایل پشتیبان دوو نیست</string>
+    <string name="duo_backup_failed">پشتیبان‌گیری انجام نشد. دوباره امتحان کنید.</string>
 </resources>

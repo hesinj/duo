@@ -41,4 +41,27 @@
     <string name="duo_notify_apps">Uygulamalar</string>
     <string name="duo_notify_none">Desteklenen mesajlaşma uygulamalarından hiçbiri bu telefonda yüklü değil.</string>
     <string name="duo_notify_footer">Yeni mesajlar eşleşmiş iPhone veya Android telefonunuzda görünür; orada yanıtlayın, Duo bu telefondaki uygulama üzerinden gönderir. Mesajlar yalnızca şifreli Bluetooth bağlantısıyla taşınır.</string>
+    <string name="duo_backup_title">Yedekleme</string>
+    <string name="duo_backup_row_sub">Mesajlar ve arama geçmişi şifreli bir dosyada</string>
+    <string name="duo_backup_make">Yedek al</string>
+    <string name="duo_backup_now">Şimdi yedekle</string>
+    <string name="duo_backup_now_sub">Tüm mesajlar, arama geçmişi, engellenen numaralar ve Duo ayarları, seçtiğiniz bir parolayla kilitli.</string>
+    <string name="duo_backup_restore">Geri yükle</string>
+    <string name="duo_backup_restore_file">Yedek dosyası aç</string>
+    <string name="duo_backup_restore_sub">Duo ayarlarını ve engellenen numaraları geri getirir, mesajları geri yükleme için kaydetmenizi sağlar.</string>
+    <string name="duo_backup_restored">Bu yedekte: %1$d mesaj, %2$d arama, %3$d engellenen numara.</string>
+    <string name="duo_backup_save_xml">Mesajları SMS Backup &amp; Restore için kaydet</string>
+    <string name="duo_backup_xml_hint">Android mesajları yalnızca varsayılan SMS uygulamasının geri koymasına izin verir. Kaydedilen dosyayı ücretsiz SMS Backup &amp; Restore uygulamasında açın. Bu dosya şifreli değildir: sonra silin.</string>
+    <string name="duo_backup_footer">Parolayı güvende tutun: o olmadan kimse, siz bile, yedeği açamaz.</string>
+    <string name="duo_backup_password">Yedek parolası</string>
+    <string name="duo_backup_password_again">Aynı parola tekrar</string>
+    <string name="duo_backup_password_hint">En az 6 karakter.</string>
+    <string name="duo_backup_password_short">Parola en az 6 karakter olmalı.</string>
+    <string name="duo_backup_password_mismatch">İki parola farklı.</string>
+    <string name="duo_backup_saved">Yedek kaydedildi</string>
+    <string name="duo_backup_restore_done">Yedek açıldı: ayarlar ve engellenen numaralar geri yüklendi</string>
+    <string name="duo_backup_xml_saved">Mesajlar kaydedildi</string>
+    <string name="duo_backup_wrong_password">Parola yanlış veya dosya bozuk</string>
+    <string name="duo_backup_not_backup">Bu bir Duo yedek dosyası değil</string>
+    <string name="duo_backup_failed">Yedekleme çalışmadı. Tekrar deneyin.</string>
 </resources>

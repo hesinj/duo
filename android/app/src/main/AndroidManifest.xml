@@ -129,6 +129,7 @@
             </intent-filter>
         </service>
         <activity android:name=".ui.MessengersActivity" android:exported="false" />
+        <activity android:name=".ui.BackupActivity" android:exported="false" />
         <activity android:name=".ui.CallRulesActivity" android:exported="false" />
 
         <service
