@@ -109,6 +109,32 @@ public final class TetherLink: NSObject {
         }
     }
 
+    /// Duo: links to another Android phone this iPhone is already paired with (no code needed: both keep their keys).
+    public func switchTo(peerKey: Data, name: String?, peripheralID: UUID?) {
+        queue.async {
+            self.log("switching to \(name ?? "another phone")")
+            self.pairing = nil
+            self.store.peerKey = peerKey
+            self.store.peerName = name
+            self.store.peripheralID = peripheralID
+            self.disconnect(reason: "switching phones")
+            self.central.stopScan()
+            self.startIfReady()
+        }
+    }
+
+    /// Duo: the 4-byte tag a Duo Android phone advertises for its key (manufacturer data, company 0xFFFF):
+    /// the first bytes of SHA-256 of its X9.63 public key.
+    public static func duoTag(_ peerKey: Data) -> Data { Data(SHA256.hash(data: peerKey).prefix(4)) }
+
+    /// Duo: false when the advertisement names another Duo phone than the one we are paired with. Phones that do not
+    /// advertise a tag (older builds, or a stack that refused it) are always tried.
+    static func advertisementMatches(_ ad: [String: Any], peerKey: Data?) -> Bool {
+        guard let peerKey, let md = ad[CBAdvertisementDataManufacturerDataKey] as? Data, md.count >= 6,
+              md[md.startIndex] == 0xFF, md[md.startIndex + 1] == 0xFF else { return true }
+        return md.subdata(in: (md.startIndex + 2)..<(md.startIndex + 6)) == duoTag(peerKey)
+    }
+
     public func unpair() {
         queue.async {
             if self.state.isConnected { self.sendNow(MsgType.unpair, Empty()) }
@@ -584,6 +610,7 @@ extension TetherLink: CBCentralManagerDelegate {
     public func centralManager(_ central: CBCentralManager, didDiscover p: CBPeripheral,
                                advertisementData: [String: Any], rssi RSSI: NSNumber) {
         guard isPaired else { return }
+        guard Self.advertisementMatches(advertisementData, peerKey: store.peerKey) else { return }   // Duo: another SIM phone
         if let cur = peripheral {
             if cur.state == .connected || cur.identifier == p.identifier && cur.state == .connecting { return }
             // The pending connect targets a stale identifier (Android phone Bluetooth reset / new address): switch.

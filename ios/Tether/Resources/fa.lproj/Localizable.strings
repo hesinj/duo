@@ -392,3 +392,10 @@
 "Android phone on the Lock Screen" = "گوشی اندروید روی صفحهٔ قفل";
 "Widget and Lock Screen" = "ویجت و صفحهٔ قفل";
 "Shows the Android phone's battery and signal on the Lock Screen and in the Dynamic Island. Add the Duo widget from the Home Screen's edit mode as well." = "باتری و آنتن گوشی اندروید را روی صفحهٔ قفل و در Dynamic Island نشان می‌دهد. ویجت دوو را هم می‌توانید از حالت ویرایش صفحهٔ اصلی اضافه کنید.";
+"Finish the call before switching phones." = "قبل از عوض کردن گوشی، تماس را تمام کنید.";
+"Forget" = "فراموش کن";
+"Add another SIM phone" = "افزودن گوشی سیم‌کارت‌دار دیگر";
+"SIM phones" = "گوشی‌های سیم‌کارت‌دار";
+"Pair each Android phone once; tap one to link to it. Switching syncs that phone's texts, calls and contacts from the start." = "هر گوشی اندروید را یک بار جفت کنید؛ برای وصل شدن روی آن بزنید. با عوض کردن گوشی، پیامک‌ها، تماس‌ها و مخاطبین آن از اول همگام می‌شوند.";
+"Forget this phone?" = "این گوشی فراموش شود؟";
+"To link to it again, scan its pairing code." = "برای وصل شدن دوباره، کد جفت‌سازی آن را اسکن کنید.";

@@ -361,3 +361,10 @@
 "Android phone on the Lock Screen" = "Kilit ekranında Android telefon";
 "Widget and Lock Screen" = "Widget ve kilit ekranı";
 "Shows the Android phone's battery and signal on the Lock Screen and in the Dynamic Island. Add the Duo widget from the Home Screen's edit mode as well." = "Android telefonun pilini ve sinyalini kilit ekranında ve Dynamic Island'da gösterir. Duo widget'ını ana ekranın düzenleme modundan da ekleyebilirsiniz.";
+"Finish the call before switching phones." = "Telefon değiştirmeden önce aramayı bitirin.";
+"Forget" = "Unut";
+"Add another SIM phone" = "Başka bir SIM telefonu ekle";
+"SIM phones" = "SIM telefonları";
+"Pair each Android phone once; tap one to link to it. Switching syncs that phone's texts, calls and contacts from the start." = "Her Android telefonu bir kez eşleştirin; bağlanmak için birine dokunun. Geçiş, o telefonun mesajlarını, aramalarını ve kişilerini baştan eşitler.";
+"Forget this phone?" = "Bu telefon unutulsun mu?";
+"To link to it again, scan its pairing code." = "Yeniden bağlanmak için eşleştirme kodunu tarayın.";

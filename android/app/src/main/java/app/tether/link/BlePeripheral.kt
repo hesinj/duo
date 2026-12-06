@@ -35,6 +35,10 @@ class BlePeripheral(private val ctx: Context, private val onTransport: (Transpor
     companion object {
         const val TAG = "Tether"
         val SERVICE: UUID = UUID.fromString("BC1FD1BB-300C-4CC7-AE50-2F5772B8D3AC")
+        /** Duo: manufacturer data company id (0xFFFF, "no company", for tests and private use) and the key tag. */
+        const val DUO_COMPANY = 0xFFFF
+        fun duoTag(staticPublic: ByteArray): ByteArray =
+            java.security.MessageDigest.getInstance("SHA-256").digest(staticPublic).copyOf(4)
         val PSM_CHAR: UUID = UUID.fromString("CFBBD2FE-5FD7-42C4-BD45-B218935251D5")
         val RX_CHAR: UUID = UUID.fromString("EC1F5F4B-5EC3-4706-A201-ACBC8B43726E")
         val TX_CHAR: UUID = UUID.fromString("37953D4F-0D55-459E-87E9-FA1C4D92E7E5")
@@ -184,6 +188,8 @@ class BlePeripheral(private val ctx: Context, private val onTransport: (Transpor
 
     /** A start was requested and its callback has not come yet: never start (or stop) another one meanwhile. */
     @Volatile private var startPending = false
+    /** Duo: the key tag left out of the advertisement (this phone's stack refused it). */
+    @Volatile private var duoTagOff = false
 
     private fun advParams() = AdvertisingSetParameters.Builder()
             .setLegacyMode(true)
@@ -208,6 +214,9 @@ class BlePeripheral(private val ctx: Context, private val onTransport: (Transpor
         val data = AdvertiseData.Builder()
             .addServiceUuid(ParcelUuid(SERVICE))
             .setIncludeDeviceName(false)
+            // Duo: 4 bytes naming this phone's key, so an iPhone paired with several SIM phones links to the one it
+            // wants when two are in reach (flags 3 + service 18 + this 8 = 29 of the 31 legacy bytes).
+            .apply { if (!duoTagOff) runCatching { addManufacturerData(DUO_COMPANY, duoTag((ctx.applicationContext as app.tether.TetherApp).keys.staticPublic)) } }
             .build()
         startPending = true
         try { adv.startAdvertisingSet(params, data, AdvertiseData.Builder().build(), null, null, advCallback) }
@@ -223,6 +232,11 @@ class BlePeripheral(private val ctx: Context, private val onTransport: (Transpor
             if (status == ADVERTISE_SUCCESS && set != null && linked != startedLinked) applyInterval(set)
             Log.i(TAG, "advertising started status=$status txPower=$txPower")
             if (status != ADVERTISE_SUCCESS) LinkLog.add("advertising failed to start: status=$status")
+            // Duo: a stack that finds the key tag too large still advertises, without it.
+            if (status == ADVERTISE_FAILED_DATA_TOO_LARGE && !duoTagOff) {
+                duoTagOff = true
+                android.os.Handler(android.os.Looper.getMainLooper()).post { runCatching { startAdvertising() } }
+            }
         }
 
         override fun onAdvertisingSetStopped(set: AdvertisingSet?) {

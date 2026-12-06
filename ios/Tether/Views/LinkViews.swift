@@ -211,6 +211,8 @@ struct LinkView: View {
                     }
                 }
 
+                if model.isPaired { DuoPhonesSection(addPhone: { scanning = true }) }
+
                 PhoneLinksSection()
 
                 DuoPrivacySection()

@@ -437,6 +437,7 @@ final class AppModel {
 
     func pair(_ code: PairingCode) {
         lastError = nil
+        DuoPhones.remember(key: code.peripheralKey, name: code.deviceName)   // Duo: several SIM phones
         data = Snapshot()
         store.wipe()
         rebuildIndex()
@@ -444,7 +445,16 @@ final class AppModel {
     }
 
     func unpair() {
+        if let k = identity.peerKey { DuoPhones.forget(key: k) }   // Duo
         link.unpair()
+        data = Snapshot()
+        store.wipe()
+        rebuildIndex()
+    }
+
+    /// Duo: before linking to another SIM phone, forget what was synced from this one.
+    func resetForSwitch() {
+        lastError = nil
         data = Snapshot()
         store.wipe()
         rebuildIndex()
