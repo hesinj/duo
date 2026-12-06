@@ -10,4 +10,27 @@
     <string name="duo_licences">Lisanslar</string>
     <string name="duo_licences_body">Duo, Tether\'in değiştirilmiş bir sürümüdür. Telif hakkı (c) 2026 Tether geliştiricileri; Duo değişiklikleri telif hakkı (c) 2026 Hesam Nejati. İkisi de MIT lisanslı: bu not yazılımla birlikte kaldıkça kullanmak, değiştirmek ve paylaşmak serbesttir; hiçbir garanti yoktur.\n\nKütüphaneler: Concentus (BSD 3-Clause), ZXing (Apache-2.0), libadb-android (Apache-2.0), spake2-java (LGPL-3.0), Conscrypt (Apache-2.0), Bouncy Castle (MIT benzeri), Kotlin (Apache-2.0), Material Symbols (Apache-2.0).</string>
     <string name="duo_footer">Duo %1$s · Hesam Nejati</string>
+    <string name="duo_rules_title">Arama kuralları</string>
+    <string name="duo_rules_row_sub">Bilinmeyen arayanlar, sessiz saatler, mesajla reddetme</string>
+    <string name="duo_rules_for">Kurallar</string>
+    <string name="duo_rules_all_sims">Tüm SIM\'ler</string>
+    <string name="duo_rules_own">Bu SIM\'in kendi kuralları var.</string>
+    <string name="duo_rules_uses_defaults">Bu SIM tüm SIM\'lerin kurallarını izler. Burada bir değişiklik ona kendi kurallarını verir.</string>
+    <string name="duo_rules_use_defaults">Tüm SIM\'lerin kurallarını kullan</string>
+    <string name="duo_rules_callers">Arayanlar</string>
+    <string name="duo_rules_block_unknown">Bilinmeyen arayanları engelle</string>
+    <string name="duo_rules_block_unknown_sub">Kişilerinizde olmayan ve gizli numaralar hiçbir şey çalmadan reddedilir.</string>
+    <string name="duo_rules_quiet">Sessiz saatler</string>
+    <string name="duo_rules_quiet_switch">Sessiz saatler</string>
+    <string name="duo_rules_quiet_sub">Yalnızca favori kişiler çalar; diğer aramalar sessizce reddedilir ve cevapsız olarak görünür.</string>
+    <string name="duo_rules_from">Başlangıç</string>
+    <string name="duo_rules_to">Bitiş</string>
+    <string name="duo_rules_repeat">Tekrarlanan aramalar çalsın</string>
+    <string name="duo_rules_repeat_sub">Aynı numaradan 3 dakika içindeki ikinci arama çalar.</string>
+    <string name="duo_rules_decline">Mesajla reddet</string>
+    <string name="duo_rules_decline_switch">Reddettiğimde mesajla yanıtla</string>
+    <string name="duo_rules_decline_sub">Hangi cihazda reddederseniz edin, aramanın geldiği SIM\'den gönderilir.</string>
+    <string name="duo_rules_message">Mesaj</string>
+    <string name="duo_rules_decline_default">Şu an konuşamıyorum, sizi sonra arayacağım.</string>
+    <string name="duo_rules_footer">Bu kurallar bu telefonda çalışır, bu yüzden iPhone\'unuz ve diğer eşleşmiş cihazlar da bunlara uyar. Engellenen numaralardan gelen aramalar her zaman reddedilir.</string>
 </resources>

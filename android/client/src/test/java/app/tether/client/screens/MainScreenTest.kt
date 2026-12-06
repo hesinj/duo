@@ -326,6 +326,7 @@ class MainScreenTest {
 
     /** Duo: without an update repository there is nothing to check (never Tether's releases); About is there. */
     @Test fun noUpdateRepositoryMeansNoUpdateButtonsButAbout() {
+        UpdateRelease.repoOverride = ""   // a build with duo.updateRepo set to nothing
         tab(R.string.tab_link)
         tap(a, s(R.string.link_diagnostics))
         assertTrue(texts(a).toString(), !has(a, s(R.string.update_check)) && !has(a, s(R.string.update_daily_on)))

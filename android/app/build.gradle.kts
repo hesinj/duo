@@ -27,7 +27,7 @@ android {
     defaultConfig {
         applicationId = "com.hesamnejati.duo"   // Duo: its own id, so it installs next to Tether instead of over it
         // Duo: the GitHub repository ("owner/name") the in-app updater follows; empty turns updates off.
-        buildConfigField("String", "UPDATE_REPO", "\"${localProps.getProperty("duo.updateRepo") ?: ""}\"")
+        buildConfigField("String", "UPDATE_REPO", "\"${localProps.getProperty("duo.updateRepo") ?: "hesinj/duo"}\"")
         minSdk = 26
         targetSdk = 36
         versionCode = tetherVersionCode

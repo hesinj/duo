@@ -375,3 +375,15 @@
 "Locked-screen ringing and two-way audio confirmed in your test." = "در آزمایش شما، زنگ خوردن در حالت قفل و صدای دوطرفه تأیید شد.";
 "Mark each check that worked in your call." = "هر موردی را که در تماس آزمایشی کار کرد علامت بزنید.";
 "Clear test results" = "پاک کردن نتیجهٔ آزمایش";
+
+/* Duo */
+"Passcode" = "رمز گوشی";
+"Use Passcode" = "استفاده از رمز گوشی";
+"Unlock Duo" = "باز کردن قفل دوو";
+"Turn on the app lock" = "روشن کردن قفل برنامه";
+"Duo is locked" = "دوو قفل است";
+"Unlock" = "باز کردن قفل";
+"Lock with %@" = "قفل با %@";
+"Jalali (Persian) calendar" = "تقویم شمسی";
+"Privacy and dates" = "حریم خصوصی و تاریخ";
+"With the lock on, Duo asks for your face, fingerprint or passcode each time you open it; calls still ring on the lock screen." = "وقتی قفل روشن است، دوو هر بار که بازش می‌کنید چهره، اثر انگشت یا رمز گوشی را می‌خواهد؛ تماس‌ها همچنان روی صفحهٔ قفل زنگ می‌خورند.";

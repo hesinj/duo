@@ -23,6 +23,8 @@ class TetherApp : Application() {
     /** Texts a client scheduled, sent from here at their time (also without a client). */
     lateinit var scheduled: app.tether.data.ScheduledSms; private set
     val prefs by lazy { getSharedPreferences("app", Context.MODE_PRIVATE) }
+    /** Duo: call rules (unknown callers, quiet hours, decline with a text). */
+    val duoRules by lazy { app.tether.duo.DuoRulesEngine(this) }
 
     override fun onCreate() {
         super.onCreate()

@@ -137,8 +137,10 @@ struct TetherApp: App {
             .onOpenURL { Router.shared.open(url: $0) }
             .onContinueUserActivity("INStartCallIntent") { Router.shared.continueActivity($0) }
             .onContinueUserActivity("INStartAudioCallIntent") { Router.shared.continueActivity($0) }
+            .modifier(AppLockCover())   // Duo: Face ID lock
             .onChangeCompat(of: phase) { p in
                 AppModel.shared.appActive = p == .active
+                AppLock.shared.sceneChanged(active: p == .active, background: p == .background)
                 if p == .active {
                     let m = AppModel.shared
                     m.calls.checkCallKit()

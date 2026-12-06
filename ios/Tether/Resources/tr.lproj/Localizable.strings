@@ -344,3 +344,15 @@
 "Locked-screen ringing and two-way audio confirmed in your test." = "Testinizde kilitli ekranda çalma ve iki yönlü ses doğrulandı.";
 "Mark each check that worked in your call." = "Aramanızda çalışan her maddeyi işaretleyin.";
 "Clear test results" = "Test sonuçlarını temizle";
+
+/* Duo */
+"Passcode" = "Parola";
+"Use Passcode" = "Parolayı kullan";
+"Unlock Duo" = "Duo kilidini aç";
+"Turn on the app lock" = "Uygulama kilidini aç";
+"Duo is locked" = "Duo kilitli";
+"Unlock" = "Kilidi aç";
+"Lock with %@" = "%@ ile kilitle";
+"Jalali (Persian) calendar" = "Hicri şemsi (İran) takvimi";
+"Privacy and dates" = "Gizlilik ve tarihler";
+"With the lock on, Duo asks for your face, fingerprint or passcode each time you open it; calls still ring on the lock screen." = "Kilit açıkken Duo her açılışta yüzünüzü, parmak izinizi veya parolanızı ister; aramalar kilit ekranında yine çalar.";

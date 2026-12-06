@@ -47,6 +47,8 @@
 	<string>Contacts you choose on this iPhone are copied to your Android phone, and, if you turn on "Copy contacts to this iPhone", the Android phone's contacts are copied into a Duo group here.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>The camera scans the pairing code shown on your Android phone.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Duo uses Face ID to unlock the app when the app lock is on.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Your voice is sent to the Android phone during calls.</string>
 	<key>NSUserActivityTypes</key>

@@ -15,9 +15,13 @@ class TetherScreeningService : CallScreeningService() {
         val num = details.handle?.schemeSpecificPart ?: ""
         // Before Android 10 only incoming calls are screened (and the direction field does not exist).
         val incoming = android.os.Build.VERSION.SDK_INT < 29 || details.callDirection == Call.Details.DIRECTION_INCOMING
-        val blocked = incoming &&
-            runCatching { (application as TetherApp).lists.isBlocked(num) }.getOrDefault(false)
-        if (blocked) Log.i(CallRegistry.TAG, "screening: blocked caller rejected")
+        val app = application as TetherApp
+        val listed = incoming && runCatching { app.lists.isBlocked(num) }.getOrDefault(false)
+        if (listed) Log.i(CallRegistry.TAG, "screening: blocked caller rejected")
+        // Duo: unknown callers and quiet hours (per SIM).
+        val ruled = incoming && !listed && runCatching { app.duoRules.screen(num, app.sims.subFor(details.accountHandle)) }
+            .onFailure { Log.w(CallRegistry.TAG, "call rules failed: ${it.javaClass.simpleName}") }.getOrDefault(false)
+        val blocked = listed || ruled
         respondToCall(details, CallResponse.Builder()
             .setDisallowCall(blocked).setRejectCall(blocked).setSkipNotification(blocked)
             .setSkipCallLog(false).build())

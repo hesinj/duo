@@ -12,4 +12,27 @@
     <string name="duo_licences">Licences</string>
     <string name="duo_licences_body">Duo is a modified version of Tether. Copyright (c) 2026 The Tether authors; Duo changes Copyright (c) 2026 Hesam Nejati. Both under the MIT licence: free to use, change and share, provided this notice stays with the software, and without warranty.\n\nLibraries: Concentus (BSD 3-Clause), ZXing (Apache-2.0), libadb-android (Apache-2.0), spake2-java (LGPL-3.0), Conscrypt (Apache-2.0), Bouncy Castle (MIT-style), Kotlin (Apache-2.0), Material Symbols (Apache-2.0).</string>
     <string name="duo_footer">Duo %1$s · by Hesam Nejati</string>
+    <string name="duo_rules_title">Call rules</string>
+    <string name="duo_rules_row_sub">Unknown callers, quiet hours, decline with a text</string>
+    <string name="duo_rules_for">Rules for</string>
+    <string name="duo_rules_all_sims">All SIMs</string>
+    <string name="duo_rules_own">This SIM has its own rules.</string>
+    <string name="duo_rules_uses_defaults">This SIM follows the rules for all SIMs. A change here gives it its own.</string>
+    <string name="duo_rules_use_defaults">Use the rules for all SIMs</string>
+    <string name="duo_rules_callers">Callers</string>
+    <string name="duo_rules_block_unknown">Block unknown callers</string>
+    <string name="duo_rules_block_unknown_sub">Numbers that are not in your contacts, and hidden numbers, are declined before anything rings.</string>
+    <string name="duo_rules_quiet">Quiet hours</string>
+    <string name="duo_rules_quiet_switch">Quiet hours</string>
+    <string name="duo_rules_quiet_sub">Only favourite contacts ring; other calls are declined quietly and show as missed.</string>
+    <string name="duo_rules_from">From</string>
+    <string name="duo_rules_to">To</string>
+    <string name="duo_rules_repeat">Let repeated calls ring</string>
+    <string name="duo_rules_repeat_sub">A second call from the same number within 3 minutes rings through.</string>
+    <string name="duo_rules_decline">Decline with a text</string>
+    <string name="duo_rules_decline_switch">Reply with a text when I decline</string>
+    <string name="duo_rules_decline_sub">Sent from the SIM the call came in on, whichever device you decline on.</string>
+    <string name="duo_rules_message">Message</string>
+    <string name="duo_rules_decline_default">I can\'t talk right now, I\'ll call you back.</string>
+    <string name="duo_rules_footer">These rules run on this phone, so your iPhone and other paired devices follow them too. Calls from blocked numbers are always declined.</string>
 </resources>

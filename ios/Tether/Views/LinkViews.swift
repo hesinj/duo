@@ -213,6 +213,8 @@ struct LinkView: View {
 
                 PhoneLinksSection()
 
+                DuoPrivacySection()
+
                 Section {
                     NavigationLink {
                         BlockedListView()
@@ -230,7 +232,7 @@ struct LinkView: View {
 
                 Section {
                     if let last = model.lastSync {
-                        LabeledContent("Last sync", value: last.formatted(date: .omitted, time: .shortened))
+                        LabeledContent("Last sync", value: DuoDate.time(last))
                     }
                     Button("Sync everything again") { model.requestSync(full: true) }.disabled(!model.linkState.isConnected)
                     NavigationLink("Link log") { LinkLogView() }
@@ -742,7 +744,7 @@ struct SigningSection: View {
                     VStack(alignment: .trailing, spacing: 2) {
                         Text(days == 0 ? String(localized: "Today") : String(localized: "in \(days) days"))
                             .foregroundStyle(days <= 2 ? Color.red : (days <= 4 ? Color.orange : Color.primary))
-                        Text(expiry.formatted(date: .abbreviated, time: .shortened)).font(.caption).foregroundStyle(.secondary)
+                        Text(DuoDate.string(expiry, date: .abbreviated, time: .shortened)).font(.caption).foregroundStyle(.secondary)
                     }
                 }
             } header: {

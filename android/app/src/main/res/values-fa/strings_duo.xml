@@ -10,4 +10,27 @@
     <string name="duo_licences">مجوزها</string>
     <string name="duo_licences_body">دوو نسخهٔ تغییریافتهٔ Tether است. حق نشر (c) ۲۰۲۶ سازندگان Tether؛ تغییرات دوو، حق نشر (c) ۲۰۲۶ حسام نجاتی. هر دو با مجوز MIT: استفاده، تغییر و انتشار آزاد است، به شرط آنکه این یادداشت همراه نرم‌افزار بماند، و بدون هیچ ضمانتی.\n\nکتابخانه‌ها: Concentus (BSD 3-Clause)، ZXing (Apache-2.0)، libadb-android (Apache-2.0)، spake2-java (LGPL-3.0)، Conscrypt (Apache-2.0)، Bouncy Castle (شبیه MIT)، Kotlin (Apache-2.0)، Material Symbols (Apache-2.0).</string>
     <string name="duo_footer">دوو %1$s · ساختهٔ حسام نجاتی</string>
+    <string name="duo_rules_title">قوانین تماس</string>
+    <string name="duo_rules_row_sub">تماس‌گیرنده‌های ناشناس، ساعت سکوت، رد تماس با پیامک</string>
+    <string name="duo_rules_for">قوانین برای</string>
+    <string name="duo_rules_all_sims">همهٔ سیم‌کارت‌ها</string>
+    <string name="duo_rules_own">این سیم‌کارت قوانین جداگانهٔ خودش را دارد.</string>
+    <string name="duo_rules_uses_defaults">این سیم‌کارت از قوانین «همهٔ سیم‌کارت‌ها» پیروی می‌کند. با تغییر هر مورد، قوانین جداگانه پیدا می‌کند.</string>
+    <string name="duo_rules_use_defaults">استفاده از قوانین همهٔ سیم‌کارت‌ها</string>
+    <string name="duo_rules_callers">تماس‌گیرنده‌ها</string>
+    <string name="duo_rules_block_unknown">مسدود کردن شماره‌های ناشناس</string>
+    <string name="duo_rules_block_unknown_sub">شماره‌هایی که در مخاطبین نیستند و شماره‌های مخفی، قبل از زنگ خوردن رد می‌شوند.</string>
+    <string name="duo_rules_quiet">ساعت سکوت</string>
+    <string name="duo_rules_quiet_switch">ساعت سکوت</string>
+    <string name="duo_rules_quiet_sub">فقط مخاطبین مورد علاقه زنگ می‌خورند؛ بقیهٔ تماس‌ها بی‌صدا رد می‌شوند و به‌عنوان تماس بی‌پاسخ نشان داده می‌شوند.</string>
+    <string name="duo_rules_from">از ساعت</string>
+    <string name="duo_rules_to">تا ساعت</string>
+    <string name="duo_rules_repeat">زنگ خوردن تماس تکراری</string>
+    <string name="duo_rules_repeat_sub">اگر همان شماره در کمتر از ۳ دقیقه دوباره زنگ بزند، تماس دوم زنگ می‌خورد.</string>
+    <string name="duo_rules_decline">رد تماس با پیامک</string>
+    <string name="duo_rules_decline_switch">ارسال پیامک وقتی تماس را رد می‌کنم</string>
+    <string name="duo_rules_decline_sub">از همان سیم‌کارتی که تماس رویش آمده فرستاده می‌شود، روی هر دستگاهی که رد کنید.</string>
+    <string name="duo_rules_message">متن پیام</string>
+    <string name="duo_rules_decline_default">الان نمی‌توانم صحبت کنم، بعداً تماس می‌گیرم.</string>
+    <string name="duo_rules_footer">این قوانین روی همین گوشی اجرا می‌شوند، پس آیفون و بقیهٔ دستگاه‌های جفت‌شده هم از آن‌ها پیروی می‌کنند. تماس شماره‌های مسدودشده همیشه رد می‌شود.</string>
 </resources>

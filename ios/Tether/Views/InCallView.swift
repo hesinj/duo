@@ -217,7 +217,7 @@ struct CallStatusText: View {
             }
         default:
             if let t = call.connectedAt {
-                Duration.seconds(Int(now.timeIntervalSince(t))).formatted(.time(pattern: .minuteSecond))
+                DuoDate.duration(Int(now.timeIntervalSince(t)))
             } else { "" }
         }
     }

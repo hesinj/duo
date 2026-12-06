@@ -178,7 +178,13 @@ object CallRegistry {
     /** Reject a ringing call; a call that is no longer ringing is ended instead (the client's view was late). */
     fun reject(cid: String): Boolean {
         val c = callFor(cid) ?: return false
-        if (c.stateCompat() == Call.STATE_RINGING) c.reject(false, null) else c.disconnect()
+        if (c.stateCompat() == Call.STATE_RINGING) {
+            c.reject(false, null)
+            // Duo: "decline with a text", from the SIM the call came in on.
+            if (!c.isOutgoing()) runCatching {
+                app.duoRules.declined(c.details.handle?.schemeSpecificPart ?: "", app.sims.subFor(c.details.accountHandle))
+            }
+        } else c.disconnect()
         return true
     }
 

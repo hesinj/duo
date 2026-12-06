@@ -320,9 +320,9 @@ extension Date {
 
 func shortTime(_ ms: Int64) -> String {
     let d = Date(millis: ms)
-    if Calendar.current.isDateInToday(d) { return d.formatted(date: .omitted, time: .shortened) }
+    if Calendar.current.isDateInToday(d) { return DuoDate.time(d) }
     if Calendar.current.isDateInYesterday(d) { return String(localized: "Yesterday") }
-    return d.formatted(.dateTime.day().month(.abbreviated))
+    return DuoDate.dayMonth(d)
 }
 
 

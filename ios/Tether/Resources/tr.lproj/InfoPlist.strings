@@ -3,3 +3,4 @@
 "NSCameraUsageDescription" = "Kamera, Android telefonda gösterilen eşleştirme kodunu tarar.";
 "NSMicrophoneUsageDescription" = "Sesiniz arama sırasında Android telefona gönderilir.";
 "NSContactsUsageDescription" = "Bu iPhone'da seçtiğiniz kişiler Android telefonunuza kopyalanır; \"Kişileri bu iPhone'a kopyala\" açıksa Android telefonun kişileri burada Duo grubuna kopyalanır.";
+"NSFaceIDUsageDescription" = "Uygulama kilidi açıkken Duo, kilidi açmak için Face ID kullanır.";
