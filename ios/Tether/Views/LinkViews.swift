@@ -215,6 +215,8 @@ struct LinkView: View {
 
                 DuoPrivacySection()
 
+                DuoWidgetSection()
+
                 Section {
                     NavigationLink {
                         BlockedListView()

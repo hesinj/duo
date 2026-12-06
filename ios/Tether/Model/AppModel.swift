@@ -758,6 +758,7 @@ final class AppModel {
         let wasConnected = linkState.isConnected
         linkState = s
         AppEvents.shared.add("link state: \(s.reportName)")
+        if s.isConnected != wasConnected { DuoLive.update(status: data.lastStatus, linked: s.isConnected) }   // Duo
         if case .connected(let t) = s { extensionPort.transport = t }
         if s.isConnected && !wasConnected {
             // Before the sync: it carries what the extensions speak.
@@ -800,6 +801,7 @@ final class AppModel {
                 data.lastStatus = try Control.body(StatusBody.self, from: payload)
                 hasLiveStatus = true
                 extensions.peerCaps(data.lastStatus?.caps)   // absent (older Android builds): no extensions
+                DuoLive.update(status: data.lastStatus, linked: linkState.isConnected)   // Duo: widget, Live Activity
             case MsgType.smsBatch:
                 let b = try Control.body(SmsBatch.self, from: payload)
                 let recent = Int64(Date().addingTimeInterval(-6 * 3600).timeIntervalSince1970 * 1000)

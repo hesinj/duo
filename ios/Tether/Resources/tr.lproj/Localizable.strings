@@ -358,3 +358,6 @@
 "With the lock on, Duo asks for your face, fingerprint or passcode each time you open it; calls still ring on the lock screen." = "Kilit açıkken Duo her açılışta yüzünüzü, parmak izinizi veya parolanızı ister; aramalar kilit ekranında yine çalar.";
 "Reply not sent" = "Yanıt gönderilmedi";
 "Open the messenger on the Android phone, or try again when it is linked." = "Android telefonda uygulamayı açın veya bağlandığında tekrar deneyin.";
+"Android phone on the Lock Screen" = "Kilit ekranında Android telefon";
+"Widget and Lock Screen" = "Widget ve kilit ekranı";
+"Shows the Android phone's battery and signal on the Lock Screen and in the Dynamic Island. Add the Duo widget from the Home Screen's edit mode as well." = "Android telefonun pilini ve sinyalini kilit ekranında ve Dynamic Island'da gösterir. Duo widget'ını ana ekranın düzenleme modundan da ekleyebilirsiniz.";

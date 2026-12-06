@@ -389,3 +389,6 @@
 "With the lock on, Duo asks for your face, fingerprint or passcode each time you open it; calls still ring on the lock screen." = "وقتی قفل روشن است، دوو هر بار که بازش می‌کنید چهره، اثر انگشت یا رمز گوشی را می‌خواهد؛ تماس‌ها همچنان روی صفحهٔ قفل زنگ می‌خورند.";
 "Reply not sent" = "جواب فرستاده نشد";
 "Open the messenger on the Android phone, or try again when it is linked." = "پیام‌رسان را روی گوشی اندروید باز کنید، یا وقتی وصل شد دوباره امتحان کنید.";
+"Android phone on the Lock Screen" = "گوشی اندروید روی صفحهٔ قفل";
+"Widget and Lock Screen" = "ویجت و صفحهٔ قفل";
+"Shows the Android phone's battery and signal on the Lock Screen and in the Dynamic Island. Add the Duo widget from the Home Screen's edit mode as well." = "باتری و آنتن گوشی اندروید را روی صفحهٔ قفل و در Dynamic Island نشان می‌دهد. ویجت دوو را هم می‌توانید از حالت ویرایش صفحهٔ اصلی اضافه کنید.";

@@ -27,11 +27,14 @@ targets:
     platform: iOS
     sources:
       - path: Tether
+      - path: DuoShared   # Duo: shared with the widget extension
+        excludes: ["*.entitlements"]
     dependencies:
       - package: TetherCore
         product: TetherCore
       - package: Perception
         product: Perception
+      - target: DuoWidget   # Duo: widget and Live Activity, embedded in PlugIns
     configFiles:
       Debug: Config/Tether.xcconfig
       Release: Config/Tether.xcconfig
@@ -50,6 +53,27 @@ targets:
         TETHER_ENTITLEMENTS: ""
         TETHER_COMM_NOTIFICATIONS: "NO"
         CODE_SIGN_ENTITLEMENTS: $(TETHER_ENTITLEMENTS)
+  # Duo: the Home Screen / Lock Screen widget and the Live Activity (the Android phone's battery and signal).
+  DuoWidget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "16.2"
+    sources:
+      - path: DuoWidget
+        excludes: ["Info.plist"]
+      - path: DuoShared
+        excludes: ["*.entitlements"]
+    configFiles:
+      Debug: Config/Tether.xcconfig
+      Release: Config/Tether.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(TETHER_BUNDLE_ID).widget
+        INFOPLIST_FILE: DuoWidget/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
   TetherTests:
     type: bundle.unit-test
     platform: iOS

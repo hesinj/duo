@@ -28,6 +28,16 @@ jobs:
           xcodebuild -project Tether.xcodeproj -scheme Tether -configuration Release
           -destination 'generic/platform=iOS' -derivedDataPath build-release -skipMacroValidation
           CODE_SIGNING_ALLOWED=NO build -quiet
+      # Duo: an ad-hoc signature that carries the App Group, so the sideloading tool registers it and the widget can
+      # read what the app writes. The tool re-signs everything with your Apple ID anyway.
+      - name: Ad-hoc sign with the App Group
+        run: |
+          app=$(find ios/build-release/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)
+          ls "$app/PlugIns" || true
+          if [ -d "$app/Frameworks" ]; then for f in "$app"/Frameworks/*; do codesign -f -s - "$f"; done; fi
+          for x in "$app"/PlugIns/*.appex; do [ -e "$x" ] && codesign -f -s - --entitlements ios/DuoShared/AppGroup.entitlements "$x"; done
+          codesign -f -s - --entitlements ios/DuoShared/AppGroup.entitlements "$app"
+          codesign -d --entitlements - "$app"
       - name: Package the IPA
         run: |
           app=$(find ios/build-release/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)
