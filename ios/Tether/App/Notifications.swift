@@ -30,7 +30,7 @@ final class Notifications: NSObject, UNUserNotificationCenterDelegate {
         center.setNotificationCategories([
             UNNotificationCategory(identifier: Self.smsCategory, actions: [reply], intentIdentifiers: []),
             UNNotificationCategory(identifier: Self.otpCategory, actions: [copy, reply], intentIdentifiers: []),
-        ])
+        ] + MessengerNotifyExtension.categories)   // Duo: messenger notifications
         // Simulator screenshots (-TetherDemoQuiet) must not be covered by the permission alert.
         if ProcessInfo.processInfo.arguments.contains("-TetherDemoQuiet") || AppModel.runningTests { return }
         center.requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
@@ -136,6 +136,14 @@ final class Notifications: NSObject, UNUserNotificationCenterDelegate {
                     if let thread = info["thread"] as? Int64 { AppModel.shared.markRead(thread: thread) }
                     // On disk before iOS may suspend us: the outbox survives even if the app is then killed.
                     AppModel.shared.persistNow()
+                    completionHandler()
+                }
+                return
+            }
+        case MessengerNotifyExtension.replyAction:   // Duo: a reply to a messenger notification
+            if let text = (response as? UNTextInputNotificationResponse)?.userText, let key = info["duoKey"] as? String {
+                Task { @MainActor in
+                    AppModel.shared.messengers.reply(key: key, text: text)
                     completionHandler()
                 }
                 return

@@ -33,4 +33,12 @@
     <string name="duo_rules_message">Mesaj</string>
     <string name="duo_rules_decline_default">Şu an konuşamıyorum, sizi sonra arayacağım.</string>
     <string name="duo_rules_footer">Bu kurallar bu telefonda çalışır, bu yüzden iPhone\'unuz ve diğer eşleşmiş cihazlar da bunlara uyar. Engellenen numaralardan gelen aramalar her zaman reddedilir.</string>
+    <string name="duo_notify_title">Mesajlaşma bildirimleri</string>
+    <string name="duo_notify_row_sub">Bale, Eitaa, Rubika, Telegram… diğer telefonunuzda, yanıtla birlikte</string>
+    <string name="duo_notify_access_on">Bildirim erişimi açık</string>
+    <string name="duo_notify_access_off">Bildirim erişimine izin verin</string>
+    <string name="duo_notify_access_sub">Android bir kez sorar; Duo yalnızca aşağıda açtığınız uygulamaları okur.</string>
+    <string name="duo_notify_apps">Uygulamalar</string>
+    <string name="duo_notify_none">Desteklenen mesajlaşma uygulamalarından hiçbiri bu telefonda yüklü değil.</string>
+    <string name="duo_notify_footer">Yeni mesajlar eşleşmiş iPhone veya Android telefonunuzda görünür; orada yanıtlayın, Duo bu telefondaki uygulama üzerinden gönderir. Mesajlar yalnızca şifreli Bluetooth bağlantısıyla taşınır.</string>
 </resources>

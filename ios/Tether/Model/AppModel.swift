@@ -82,6 +82,8 @@ final class AppModel {
     @PerceptionIgnored let extensions = ExtensionRegistry(log: { LinkJournal.shared.add("ext: \($0)") })
     @PerceptionIgnored let extensionPort: LinkExtensionPort
     @PerceptionIgnored let echo = EchoExtension()
+    /// Duo: messenger notifications from the Android phone.
+    @PerceptionIgnored lazy var messengers = MessengerNotifyExtension(model: self)
     /// The last result of the Debug developer row's echo test (Link tab).
     var extensionLine: String?
     @PerceptionIgnored lazy var calls = CallController(model: self)
@@ -181,7 +183,7 @@ final class AppModel {
 
     /// Add your extension here (one line), see docs/EXTENDING.md.
     private func registerExtensions() {
-        for e in [echo] as [TetherExtension] {
+        for e in [echo, messengers] as [TetherExtension] {
             do { try extensions.register(e) } catch { NSLog("[ext] not registered: %@", "\(error)") }
         }
         // An extension switched off after repeated failures: the Android phone learns it with a new sync.

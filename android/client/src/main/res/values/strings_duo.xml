@@ -13,4 +13,6 @@
     <string name="duo_licences_body">Duo is a modified version of Tether. Copyright (c) 2026 The Tether authors; Duo changes Copyright (c) 2026 Hesam Nejati. Both under the MIT licence: free to use, change and share, provided this notice stays with the software, and without warranty.\n\nLibraries: Concentus (BSD 3-Clause), ZXing (Apache-2.0), libadb-android (Apache-2.0), spake2-java (LGPL-3.0), Conscrypt (Apache-2.0), Bouncy Castle (MIT-style), Kotlin (Apache-2.0), Material Symbols (Apache-2.0).</string>
     <string name="duo_footer">Duo %1$s · by Hesam Nejati</string>
     <string name="duo_version">Version %1$s</string>
+    <string name="duo_notify_channel">Messenger notifications</string>
+    <string name="duo_notify_reply_failed">Reply not sent: open the messenger on the SIM phone</string>
 </resources>

@@ -11,4 +11,6 @@
     <string name="duo_licences_body">Duo, Tether\'in değiştirilmiş bir sürümüdür. Telif hakkı (c) 2026 Tether geliştiricileri; Duo değişiklikleri telif hakkı (c) 2026 Hesam Nejati. İkisi de MIT lisanslı: bu not yazılımla birlikte kaldıkça kullanmak, değiştirmek ve paylaşmak serbesttir; hiçbir garanti yoktur.\n\nKütüphaneler: Concentus (BSD 3-Clause), ZXing (Apache-2.0), libadb-android (Apache-2.0), spake2-java (LGPL-3.0), Conscrypt (Apache-2.0), Bouncy Castle (MIT benzeri), Kotlin (Apache-2.0), Material Symbols (Apache-2.0).</string>
     <string name="duo_footer">Duo %1$s · Hesam Nejati</string>
     <string name="duo_version">Sürüm %1$s</string>
+    <string name="duo_notify_channel">Mesajlaşma bildirimleri</string>
+    <string name="duo_notify_reply_failed">Yanıt gönderilmedi: SIM telefonunda uygulamayı açın</string>
 </resources>

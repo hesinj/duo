@@ -44,6 +44,23 @@
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
 
+    <!-- Duo: the messengers offered for notification forwarding (shown only when installed). -->
+    <queries>
+        <package android:name="ir.nasim" />
+        <package android:name="ir.eitaa.messenger" />
+        <package android:name="app.rbmain.a" />
+        <package android:name="mobi.mmdt.ottplus" />
+        <package android:name="ir.medu.shad" />
+        <package android:name="net.iGap" />
+        <package android:name="org.telegram.messenger" />
+        <package android:name="org.telegram.messenger.web" />
+        <package android:name="org.thunderdog.challegram" />
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
+        <package android:name="com.instagram.android" />
+        <package android:name="com.google.android.gm" />
+    </queries>
+
     <application
         android:name=".TetherApp"
         android:allowBackup="false"
@@ -101,6 +118,17 @@
         <activity android:name=".ui.SettingsActivity" android:exported="false" />
         <activity android:name=".ui.HelpActivity" android:exported="false" />
         <activity android:name=".ui.AboutActivity" android:exported="false" />
+        <!-- Duo: messenger notifications for the paired devices (after the owner grants notification access). -->
+        <service
+            android:name=".duo.DuoNotificationListener"
+            android:exported="true"
+            android:label="@string/duo_notify_title"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+        <activity android:name=".ui.MessengersActivity" android:exported="false" />
         <activity android:name=".ui.CallRulesActivity" android:exported="false" />
 
         <service

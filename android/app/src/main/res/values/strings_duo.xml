@@ -35,4 +35,12 @@
     <string name="duo_rules_message">Message</string>
     <string name="duo_rules_decline_default">I can\'t talk right now, I\'ll call you back.</string>
     <string name="duo_rules_footer">These rules run on this phone, so your iPhone and other paired devices follow them too. Calls from blocked numbers are always declined.</string>
+    <string name="duo_notify_title">Messenger notifications</string>
+    <string name="duo_notify_row_sub">Bale, Eitaa, Rubika, Telegram… on your other phone, with reply</string>
+    <string name="duo_notify_access_on">Notification access is on</string>
+    <string name="duo_notify_access_off">Allow notification access</string>
+    <string name="duo_notify_access_sub">Android asks once; Duo only reads the apps you turn on below.</string>
+    <string name="duo_notify_apps">Apps</string>
+    <string name="duo_notify_none">None of the supported messengers is installed on this phone.</string>
+    <string name="duo_notify_footer">New messages show on your paired iPhone or Android phone; reply there and Duo answers through the messenger on this phone. They travel only over the encrypted Bluetooth link.</string>
 </resources>

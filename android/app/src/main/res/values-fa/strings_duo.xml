@@ -33,4 +33,12 @@
     <string name="duo_rules_message">متن پیام</string>
     <string name="duo_rules_decline_default">الان نمی‌توانم صحبت کنم، بعداً تماس می‌گیرم.</string>
     <string name="duo_rules_footer">این قوانین روی همین گوشی اجرا می‌شوند، پس آیفون و بقیهٔ دستگاه‌های جفت‌شده هم از آن‌ها پیروی می‌کنند. تماس شماره‌های مسدودشده همیشه رد می‌شود.</string>
+    <string name="duo_notify_title">اعلان پیام‌رسان‌ها</string>
+    <string name="duo_notify_row_sub">بله، ایتا، روبیکا، تلگرام… روی گوشی دیگرتان، با امکان جواب</string>
+    <string name="duo_notify_access_on">دسترسی به اعلان‌ها روشن است</string>
+    <string name="duo_notify_access_off">اجازهٔ دسترسی به اعلان‌ها را بدهید</string>
+    <string name="duo_notify_access_sub">اندروید یک بار می‌پرسد؛ دوو فقط اعلان برنامه‌هایی را که پایین روشن می‌کنید می‌خواند.</string>
+    <string name="duo_notify_apps">برنامه‌ها</string>
+    <string name="duo_notify_none">هیچ‌کدام از پیام‌رسان‌های پشتیبانی‌شده روی این گوشی نصب نیست.</string>
+    <string name="duo_notify_footer">پیام‌های تازه روی آیفون یا اندروید جفت‌شده نشان داده می‌شوند؛ همان‌جا جواب بدهید تا دوو از طریق پیام‌رسانِ همین گوشی بفرستد. پیام‌ها فقط از طریق اتصال رمزنگاری‌شدهٔ بلوتوث جابه‌جا می‌شوند.</string>
 </resources>

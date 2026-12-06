@@ -11,4 +11,6 @@
     <string name="duo_licences_body">دوو نسخهٔ تغییریافتهٔ Tether است. حق نشر (c) ۲۰۲۶ سازندگان Tether؛ تغییرات دوو، حق نشر (c) ۲۰۲۶ حسام نجاتی. هر دو با مجوز MIT: استفاده، تغییر و انتشار آزاد است، به شرط آنکه این یادداشت همراه نرم‌افزار بماند، و بدون هیچ ضمانتی.\n\nکتابخانه‌ها: Concentus (BSD 3-Clause)، ZXing (Apache-2.0)، libadb-android (Apache-2.0)، spake2-java (LGPL-3.0)، Conscrypt (Apache-2.0)، Bouncy Castle (شبیه MIT)، Kotlin (Apache-2.0)، Material Symbols (Apache-2.0).</string>
     <string name="duo_footer">دوو %1$s · ساختهٔ حسام نجاتی</string>
     <string name="duo_version">نسخهٔ %1$s</string>
+    <string name="duo_notify_channel">اعلان پیام‌رسان‌ها</string>
+    <string name="duo_notify_reply_failed">جواب فرستاده نشد: پیام‌رسان را روی گوشی سیم‌کارت‌دار باز کنید</string>
 </resources>

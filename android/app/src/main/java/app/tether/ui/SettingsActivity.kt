@@ -31,6 +31,8 @@ class SettingsActivity : Screen() {
         // Duo: call rules (unknown callers, quiet hours, decline with a text).
         row(calls, R.drawable.ic_ui_verified_user, Tone.ACCENT, getString(R.string.duo_rules_title), getString(R.string.duo_rules_row_sub),
             end = chevron()) { startActivity(android.content.Intent(this, CallRulesActivity::class.java)) }
+        row(calls, R.drawable.ic_ui_devices, Tone.ACCENT, getString(R.string.duo_notify_title), getString(R.string.duo_notify_row_sub),
+            end = chevron()) { startActivity(android.content.Intent(this, MessengersActivity::class.java)) }
 
         // Updates from GitHub Releases (#19): only when asked, or once a day if turned on. Duo: shown only when an
         // update repository is set (duo.updateRepo), otherwise just the version.

@@ -93,7 +93,7 @@ class ClientApp : Application(), LinkEvents {
         val codecs = if (runCatching { OpusCodec.available() }.getOrDefault(false)) listOf("opus", "pcmu") else listOf("pcmu")
         // Extensions (protocol §7, docs/EXTENDING.md): register yours here. Handlers run on the main thread.
         extensions = ExtensionRegistry(log = { journal.add("ext: $it") }).apply {
-            for (e in clientExtensions()) runCatching { register(e) }.onFailure { journal.add("ext: not registered: ${it.message}") }
+            for (e in clientExtensions(this@ClientApp)) runCatching { register(e) }.onFailure { journal.add("ext: not registered: ${it.message}") }
             start()
         }
         val extLink = object : ExtensionLink {
