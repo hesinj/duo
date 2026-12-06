@@ -113,11 +113,11 @@ struct AppLockCover: ViewModifier {
         content.overlay {
             if lock.locked || lock.covered {
                 ZStack {
-                    LinearGradient(colors: [Color(red: 0.14, green: 0.10, blue: 0.31), Color(red: 0.05, green: 0.04, blue: 0.11)],
-                                   startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+                    Rectangle().fill(.ultraThickMaterial).ignoresSafeArea()
+                    Rectangle().fill(Color.accentColor.opacity(0.25)).ignoresSafeArea()
                     VStack(spacing: 18) {
-                        Image(systemName: "lock.fill").font(.system(size: 44, weight: .semibold)).foregroundStyle(.white)
-                        Text("Duo is locked").font(.title3.weight(.semibold)).foregroundStyle(.white)
+                        Image(systemName: "lock.fill").font(.system(size: 44, weight: .semibold)).foregroundStyle(.primary)
+                        Text("Duo is locked").font(.title3.weight(.semibold)).foregroundStyle(.primary)
                         if lock.locked && !lock.covered {
                             Button { lock.unlock() } label: {
                                 Label("Unlock", systemImage: "faceid").padding(.horizontal, 22).padding(.vertical, 10)

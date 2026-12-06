@@ -292,6 +292,21 @@
     }
   },
   "activities": {
+    "app:app.tether.ui.AboutActivity": [
+      {"file": "android/app/src/test/java/app/tether/screens/DuoScreenshotsTest.kt", "tests": ["light", "dark", "persianDark", "persianLight"]}
+    ],
+    "app:app.tether.ui.CallRulesActivity": [
+      {"file": "android/app/src/test/java/app/tether/screens/DuoCallRulesScreenTest.kt", "tests": ["switchesSaveTheRulesAndShowTheirDetails", "aSimCanHaveItsOwnRules"]}
+    ],
+    "app:app.tether.ui.MessengersActivity": [
+      {"file": "android/app/src/test/java/app/tether/screens/DuoScreensTest.kt", "tests": ["messengersScreenAsksForAccessAndListsApps"]}
+    ],
+    "app:app.tether.ui.BackupActivity": [
+      {"file": "android/app/src/test/java/app/tether/screens/DuoScreensTest.kt", "tests": ["backupScreenOffersBackupAndRestore"]}
+    ],
+    "client:app.tether.client.ui.AboutActivity": [
+      {"file": "android/client/src/test/java/app/tether/client/screens/MainScreenTest.kt", "tests": ["noUpdateRepositoryMeansNoUpdateButtonsButAbout"]}
+    ],
     "app:app.tether.ui.MainActivity": [
       {"file": "android/app/src/test/java/app/tether/screens/EveryScreenOpensTest.kt", "tests": ["english", "persian", "turkish"]},
       {"file": "android/app/src/test/java/app/tether/screens/PhoneMainScreenTest.kt", "tests": ["setupStartsWithPermissionsAndRequestsThem", "homeShowsStatusThisPhoneAndOpensAllSubScreens"]}

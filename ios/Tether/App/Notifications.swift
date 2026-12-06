@@ -27,10 +27,10 @@ final class Notifications: NSObject, UNUserNotificationCenterDelegate {
                                                   options: [], textInputButtonTitle: String(localized: "Send"),
                                                   textInputPlaceholder: String(localized: "Message"))
         let copy = UNNotificationAction(identifier: Self.copyAction, title: String(localized: "Copy code"), options: [])
-        center.setNotificationCategories([
+        center.setNotificationCategories(Set([
             UNNotificationCategory(identifier: Self.smsCategory, actions: [reply], intentIdentifiers: []),
             UNNotificationCategory(identifier: Self.otpCategory, actions: [copy, reply], intentIdentifiers: []),
-        ] + MessengerNotifyExtension.categories)   // Duo: messenger notifications
+        ] + MessengerNotifyExtension.categories))   // Duo: messenger notifications
         // Simulator screenshots (-TetherDemoQuiet) must not be covered by the permission alert.
         if ProcessInfo.processInfo.arguments.contains("-TetherDemoQuiet") || AppModel.runningTests { return }
         center.requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
