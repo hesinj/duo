@@ -3,3 +3,6 @@
 "Battery and signal of the Android phone Duo is linked to." = "Duo'nun bağlı olduğu Android telefonun pili ve sinyali.";
 "Linked" = "Bağlı";
 "Not linked" = "Bağlı değil";
+
+/* Duo 1.5 */
+"Battery, signal and credit of the Android phone Duo is linked to." = "Duo'nun bağlı olduğu Android telefonun pili, sinyali ve bakiyesi.";

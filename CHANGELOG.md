@@ -2,6 +2,33 @@
 
 ## Unreleased
 
+## 1.5.0 — 2026-12-15
+
+Duo 1.5.0, by Hesam Nejati. Includes everything from Tether 1.3.5 to 1.3.8 (listed below under those versions):
+smoother call audio, SIM for texts and calls, a pairing fix next to other Tether phones, and more.
+
+### New in Duo
+
+- **Promotions and archive** (iPhone): texts from advertising numbers (1000…, 2000…, 3000…, 5000…, 98…) go to a
+  Promotions folder of their own, never one-time codes or bank texts; conversations can be pinned to the top or
+  archived; any sender can be moved in or out of Promotions.
+- **Bank summary** (iPhone, Messages › Bank): deposits and withdrawals read from the banks' texts, month by month in
+  the Jalali calendar, with totals. Read on the iPhone only.
+- **Group text** (iPhone, Messages › Group text): one text to several people, each as their own SMS.
+- **Auto-reply** (Android phone, also set from the iPhone's Link tab): "I'm driving" to missed calls and texts, once
+  every 2 hours per number, from the SIM it came in on; never to short codes or advertising numbers.
+- **Nuisance callers**: numbers you report, and unknown numbers that called 3 times in a week without an answer, are
+  marked in Recents and on the incoming call screen, and can be rejected automatically (Call rules).
+- **Carrier and credit** (iPhone, Link): each SIM with its carrier's colour (MCI, Irancell, Rightel, Shatel), a
+  Balance button and an Internet packages button; the last credit shows on the SIM card, the widget and the watch.
+- **Alerts** (iPhone): the Android phone's battery runs low; the Android phone was left behind (out of reach for 2 min).
+- **Shortcuts and Siri**: Send a Text, Ring My Android Phone.
+- **Apple Watch app**: latest conversations with quick replies, recent calls, the Android phone's battery and Ring
+  phone. In a second IPA (Duo-…-with-watch-unsigned.ipa).
+- **Medium widget** with the battery ring and each SIM's credit.
+- **Design**: a new phone card in Link, folder chips in Messages, the brand gradient on the Android app's status card,
+  setup icon and progress bar, white text on gradient buttons in dark mode.
+
 ## 1.4.0 — 2026-12-06
 
 Duo 1.4.0, by Hesam Nejati.

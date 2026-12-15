@@ -66,4 +66,13 @@
     <string name="duo_backup_wrong_password">Wrong password, or the file is damaged</string>
     <string name="duo_backup_not_backup">This is not a Duo backup file</string>
     <string name="duo_backup_failed">The backup did not work. Try again.</string>
+    <string name="duo_rules_block_spam">Reject nuisance callers</string>
+    <string name="duo_rules_block_spam_sub">Numbers you reported, and unknown numbers that called 3 times in a week without an answer. In the list now: %1$d.</string>
+    <string name="duo_auto_title">Auto-reply</string>
+    <string name="duo_auto_switch">Reply automatically</string>
+    <string name="duo_auto_sub">While you drive or are busy: a missed call or a text gets this message once every 2 hours per number, from the SIM it came in on.</string>
+    <string name="duo_auto_default">I\'m driving right now, I\'ll call you back soon.</string>
+    <string name="duo_auto_calls">Missed calls</string>
+    <string name="duo_auto_sms">Texts</string>
+    <string name="duo_auto_contacts">Only my contacts</string>
 </resources>

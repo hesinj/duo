@@ -19,10 +19,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 
 /** Duo: what a messenger notification becomes on the link, and replies going back through its action. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(app.tether.screens.ScreenRunner::class)
 class NotifyExtensionTest {
     private val ctx = RuntimeEnvironment.getApplication()
 

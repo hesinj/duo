@@ -6,6 +6,7 @@ import android.text.InputType
 import android.widget.EditText
 import android.widget.LinearLayout
 import app.tether.R
+import app.tether.duo.AutoReply
 import app.tether.duo.CallRules
 
 /**
@@ -44,6 +45,10 @@ class CallRulesActivity : Screen() {
         row(block, R.drawable.ic_ui_verified_user, Tone.ACCENT, getString(R.string.duo_rules_block_unknown),
             getString(R.string.duo_rules_block_unknown_sub),
             end = toggle(r.blockUnknown, getString(R.string.duo_rules_block_unknown)) { save(r.copy(blockUnknown = it)) })
+        val spamCount = app.duoAssist.spamList().size
+        row(block, R.drawable.ic_ui_verified_user, Tone.ACCENT, getString(R.string.duo_rules_block_spam),
+            getString(R.string.duo_rules_block_spam_sub, spamCount),
+            end = toggle(r.blockSpam, getString(R.string.duo_rules_block_spam)) { save(r.copy(blockSpam = it)) })
 
         val quiet = card()
         header(quiet, getString(R.string.duo_rules_quiet))
@@ -81,9 +86,41 @@ class CallRulesActivity : Screen() {
             }
         }
 
+        autoReplyCard()
+
         if (sub != -1 && store.hasOwn(sub)) {
             content.addView(link(getString(R.string.duo_rules_use_defaults)) { store.clearOwn(sub); render() })
         }
         content.addView(muted(getString(R.string.duo_rules_footer)).apply { setPadding(dp(4), dp(4), dp(4), dp(8)) })
+    }
+
+    /** Auto-reply is the same for every SIM: a reply goes out on the SIM the call or text came in on. */
+    private fun autoReplyCard() {
+        val assist = app.duoAssist
+        val a = assist.autoReply
+        fun save(n: AutoReply.Settings) { assist.autoReply = n; render() }
+        val card = card()
+        header(card, getString(R.string.duo_auto_title))
+        row(card, R.drawable.ic_ui_schedule, Tone.ACCENT, getString(R.string.duo_auto_switch), getString(R.string.duo_auto_sub),
+            end = toggle(a.on, getString(R.string.duo_auto_switch)) { on ->
+                save(a.copy(on = on, text = a.text.ifBlank { getString(R.string.duo_auto_default) }))
+            })
+        if (!a.on) return
+        row(card, null, Tone.NEUTRAL, getString(R.string.duo_rules_message), a.text, end = chevron()) {
+            val field = EditText(this).apply {
+                setText(a.text); inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                setSelection(text.length)
+            }
+            val wrap = LinearLayout(this).apply { setPadding(dp(20), dp(8), dp(20), 0); addView(field, LinearLayout.LayoutParams(-1, -2)) }
+            AlertDialog.Builder(this).setTitle(R.string.duo_rules_message).setView(wrap)
+                .setPositiveButton(android.R.string.ok) { _, _ -> field.text.toString().trim().takeIf { it.isNotEmpty() }?.let { save(a.copy(text = it)) } }
+                .setNegativeButton(android.R.string.cancel, null).show()
+        }
+        row(card, null, Tone.NEUTRAL, getString(R.string.duo_auto_calls),
+            end = toggle(a.calls, getString(R.string.duo_auto_calls)) { save(a.copy(calls = it)) })
+        row(card, null, Tone.NEUTRAL, getString(R.string.duo_auto_sms),
+            end = toggle(a.sms, getString(R.string.duo_auto_sms)) { save(a.copy(sms = it)) })
+        row(card, null, Tone.NEUTRAL, getString(R.string.duo_auto_contacts),
+            end = toggle(a.contactsOnly, getString(R.string.duo_auto_contacts)) { save(a.copy(contactsOnly = it)) })
     }
 }

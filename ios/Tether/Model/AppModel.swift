@@ -84,6 +84,7 @@ final class AppModel {
     @PerceptionIgnored let echo = EchoExtension()
     /// Duo: messenger notifications from the Android phone.
     @PerceptionIgnored lazy var messengers = MessengerNotifyExtension(model: self)
+    @PerceptionIgnored lazy var assist = DuoAssistExtension(model: self)   // Duo: auto-reply, nuisance callers
     /// The last result of the Debug developer row's echo test (Link tab).
     var extensionLine: String?
     @PerceptionIgnored lazy var calls = CallController(model: self)
@@ -190,7 +191,7 @@ final class AppModel {
 
     /// Add your extension here (one line), see docs/EXTENDING.md.
     private func registerExtensions() {
-        for e in [echo, messengers] as [TetherExtension] {
+        for e in [echo, messengers, assist] as [TetherExtension] {
             do { try extensions.register(e) } catch { NSLog("[ext] not registered: %@", "\(error)") }
         }
         // An extension switched off after repeated failures: the Android phone learns it with a new sync.
@@ -714,6 +715,7 @@ final class AppModel {
 
     /// An answer from the carrier (or the reason there is none): into the conversation, and whether a menu stays open.
     func receivedUssd(_ r: UssdResult) {
+        DuoBalance.answer(r.ok ? r.text : nil)   // Duo: the credit of a Balance tap
         ussdResult = r
         ussdPending = false
         ussdLines.append(UssdLine(fromMe: false, text: r.ok ? (r.text ?? "") : (r.err ?? String(localized: "No answer")), failed: !r.ok))
@@ -736,6 +738,13 @@ final class AppModel {
         }
     }
     #endif
+
+    /// Duo: changes the shown status at once (a setting sent to the Android phone); its next status confirms it.
+    func duoPatchStatus(_ change: (inout StatusBody) -> Void) {
+        guard var st = data.lastStatus else { return }
+        change(&st)
+        data.lastStatus = st
+    }
 
     func setFinding(_ on: Bool) {
         guard linkState.isConnected else { return }
@@ -779,7 +788,10 @@ final class AppModel {
         let wasConnected = linkState.isConnected
         linkState = s
         AppEvents.shared.add("link state: \(s.reportName)")
-        if s.isConnected != wasConnected { DuoLive.update(status: data.lastStatus, linked: s.isConnected) }   // Duo
+        if s.isConnected != wasConnected {   // Duo: widget, Live Activity, phone-left-behind alert
+            DuoLive.update(status: data.lastStatus, linked: s.isConnected)
+            DuoAlerts.link(connected: s.isConnected, device: data.lastStatus?.device)
+        }
         if case .connected(let t) = s { extensionPort.transport = t }
         if s.isConnected && !wasConnected {
             // Before the sync: it carries what the extensions speak.
@@ -823,6 +835,7 @@ final class AppModel {
                 hasLiveStatus = true
                 extensions.peerCaps(data.lastStatus?.caps)   // absent (older Android builds): no extensions
                 DuoLive.update(status: data.lastStatus, linked: linkState.isConnected)   // Duo: widget, Live Activity
+                if let st = data.lastStatus { DuoAlerts.status(st) }
             case MsgType.smsBatch:
                 let b = try Control.body(SmsBatch.self, from: payload)
                 let recent = Int64(Date().addingTimeInterval(-6 * 3600).timeIntervalSince1970 * 1000)
@@ -1021,6 +1034,7 @@ final class AppModel {
     /// out on it (a live text, or one that arrived while the link was down; not a first sync's history, whose
     /// conversations take it from their newest text when asked, TextSim.lastIncoming).
     private func merge(sms: [Sms], notify: Bool, remember: Bool = false) {
+        DuoWatchLink.shared.changed()   // Duo: the Apple Watch app
         guard !sms.isEmpty else { return }
         var arr = data.sms
         if smsIndex.count != arr.count { smsIndex = Dictionary(arr.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { a, _ in a }) }

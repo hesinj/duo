@@ -152,7 +152,27 @@ abstract class Screen : Activity() {
         // Duo: a hairline outline lifts the card off the page in the light theme as well as the dark one.
         background = if (tone == null) shape(R.color.surface, 24).apply { setStroke(dp(1), col(R.color.stroke)) }
             else toneShape(tone, 24, 36)
+        if (tone == null) elevation = dp(2).toFloat()   // Duo: a soft shadow under each card
         parent.addView(this, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+    }
+
+    /** The logo's violet → pink. */
+    protected fun brandGradient(o: GradientDrawable.Orientation = GradientDrawable.Orientation.LEFT_RIGHT) =
+        GradientDrawable(o, intArrayOf(col(R.color.accent), col(R.color.accent2)))
+
+    /** Duo: turns a built card into the brand card: the gradient behind it, its text and icons in white. */
+    protected fun brandify(card: LinearLayout) {
+        card.background = brandGradient(GradientDrawable.Orientation.TL_BR).apply { cornerRadius = dp(24).toFloat() }
+        card.elevation = dp(6).toFloat()
+        val white = col(R.color.surface_on_brand)
+        fun walk(v: View) {
+            when (v) {
+                is TextView -> v.setTextColor(white)
+                is ImageView -> { v.imageTintList = ColorStateList.valueOf(white); v.background?.mutate()?.let { b -> (b as? GradientDrawable)?.setColor(white); b.alpha = 48 } }
+                is android.view.ViewGroup -> for (i in 0 until v.childCount) walk(v.getChildAt(i))
+            }
+        }
+        walk(card)
     }
 
     protected fun header(card: LinearLayout, t: String) =
@@ -160,8 +180,15 @@ abstract class Screen : Activity() {
 
     protected fun iconCircle(icon: Int, tone: Tone, sizeDp: Int = 32) = ImageView(this).apply {
         setImageResource(icon)
-        imageTintList = ColorStateList.valueOf(toneColor(tone))
-        background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(toneColor(tone)); alpha = 36 }
+        if (tone == Tone.ACCENT && sizeDp >= 48) {
+            // Duo: big accent icons sit on the logo's violet → pink, in white.
+            imageTintList = ColorStateList.valueOf(col(R.color.surface_on_brand))
+            background = brandGradient(GradientDrawable.Orientation.TL_BR).apply { shape = GradientDrawable.OVAL }
+            elevation = dp(4).toFloat()
+        } else {
+            imageTintList = ColorStateList.valueOf(toneColor(tone))
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(toneColor(tone)); alpha = 36 }
+        }
         val pad = sizeDp / 5
         setPadding(dp(pad), dp(pad), dp(pad), dp(pad))
         layoutParams = LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp))
@@ -226,7 +253,7 @@ abstract class Screen : Activity() {
 
     /** The screen's one filled button, full width. */
     protected fun primary(t: String, parent: LinearLayout = bottom, onClick: () -> Unit) = parent.addView(
-        text(t, 16f, R.color.background, medium = true).apply {
+        text(t, 16f, R.color.surface_on_brand, medium = true).apply {   // Duo: white on the gradient in both themes
             gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER; minHeight = dp(48)
             setPadding(dp(16), dp(12), dp(16), dp(12))
             background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(col(R.color.accent), col(R.color.accent2)))

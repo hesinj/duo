@@ -17,16 +17,22 @@ class DuoRulesEngine(private val app: TetherApp) {
         app.sms.send(to, body, sub, (System.currentTimeMillis() and 0x7fffffff).toInt())?.let { Log.w(TAG, "decline text not sent: $it") }
     }
     internal var clock: () -> Long = System::currentTimeMillis
+    /** Test hook: whether a number is a reported or suspected nuisance caller. */
+    internal var spamCheck: (String) -> Boolean = { app.duoAssist.isSpam(it) }
+
+    /** Whether [number] is in the contacts (true too when the contacts cannot be read). */
+    fun isKnown(number: String): Boolean = number.isNotBlank() && lookup(number).first
 
     /** True when the call from [number] on SIM [sub] must be rejected before it rings. */
     fun screen(number: String, sub: Int?): Boolean {
         val r = store.get(sub)
-        if (!r.blockUnknown && !r.quiet) return false
+        if (!r.blockUnknown && !r.quiet && !r.blockSpam) return false
         val (known, fav) = if (number.isBlank()) false to false else lookup(number)
         val now = clock()
         val cal = Calendar.getInstance().apply { timeInMillis = now }
         val minute = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
-        val v = CallRules.decide(r, number, known, fav, minute, now, store.lastQuietReject(number))
+        val spam = r.blockSpam && !known && spamCheck(number)
+        val v = CallRules.decide(r, number, known, fav, minute, now, store.lastQuietReject(number), spam)
         if (v == CallRules.Verdict.REJECT_QUIET) store.quietRejected(number, now)
         if (v != CallRules.Verdict.RING) Log.i(TAG, "call rules: ${v.name.lowercase()} on sub $sub")
         return v != CallRules.Verdict.RING

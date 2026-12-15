@@ -27,9 +27,11 @@ object CallRules {
         val repeatRings: Boolean = true,
         val declineText: Boolean = false,
         val declineMessage: String = "",
+        /** Reject numbers reported as nuisance callers or suspected ([SpamCalls]). */
+        val blockSpam: Boolean = false,
     )
 
-    enum class Verdict { RING, REJECT_UNKNOWN, REJECT_QUIET }
+    enum class Verdict { RING, REJECT_UNKNOWN, REJECT_QUIET, REJECT_SPAM }
 
     /** Whether [minute] (0..1439) lies in the quiet window. Equal start and end mean the whole day. */
     fun inQuiet(r: Rules, minute: Int): Boolean = when {
@@ -44,8 +46,9 @@ object CallRules {
      * @param lastRejectedAt when a call from this number was last rejected by quiet hours, or null
      */
     fun decide(r: Rules, number: String, known: Boolean, favourite: Boolean, minute: Int, now: Long,
-               lastRejectedAt: Long?): Verdict {
+               lastRejectedAt: Long?, spam: Boolean = false): Verdict {
         val hidden = number.isBlank()
+        if (r.blockSpam && spam && !known) return Verdict.REJECT_SPAM
         if (r.blockUnknown && (hidden || !known)) return Verdict.REJECT_UNKNOWN
         if (r.quiet && inQuiet(r, minute) && !favourite) {
             val repeat = r.repeatRings && !hidden && lastRejectedAt != null && now - lastRejectedAt in 0..REPEAT_MS
@@ -80,6 +83,7 @@ class CallRulesStore(ctx: Context) {
             p.getBoolean(k(s, "repeatRings"), d.repeatRings),
             p.getBoolean(k(s, "declineText"), d.declineText),
             p.getString(k(s, "declineMessage"), null) ?: "",
+            p.getBoolean(k(s, "blockSpam"), d.blockSpam),
         )
     }
 
@@ -89,7 +93,8 @@ class CallRulesStore(ctx: Context) {
             .putBoolean(k(sub, "blockUnknown"), r.blockUnknown).putBoolean(k(sub, "quiet"), r.quiet)
             .putInt(k(sub, "quietStart"), r.quietStart).putInt(k(sub, "quietEnd"), r.quietEnd)
             .putBoolean(k(sub, "repeatRings"), r.repeatRings).putBoolean(k(sub, "declineText"), r.declineText)
-            .putString(k(sub, "declineMessage"), r.declineMessage).apply()
+            .putString(k(sub, "declineMessage"), r.declineMessage)
+            .putBoolean(k(sub, "blockSpam"), r.blockSpam).apply()
     }
 
     fun hasOwn(sub: Int) = p.getBoolean(k(sub, "own"), false)

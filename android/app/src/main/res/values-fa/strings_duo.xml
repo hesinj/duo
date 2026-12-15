@@ -64,4 +64,13 @@
     <string name="duo_backup_wrong_password">رمز اشتباه است یا فایل آسیب دیده</string>
     <string name="duo_backup_not_backup">این فایل پشتیبان دوو نیست</string>
     <string name="duo_backup_failed">پشتیبان‌گیری انجام نشد. دوباره امتحان کنید.</string>
+    <string name="duo_rules_block_spam">رد کردن تماس‌های مزاحم</string>
+    <string name="duo_rules_block_spam_sub">شماره‌هایی که گزارش کرده‌اید و شماره‌های ناشناسی که در یک هفته ۳ بار بی‌پاسخ زنگ زده‌اند. الان در فهرست: %1$d.</string>
+    <string name="duo_auto_title">پاسخ خودکار</string>
+    <string name="duo_auto_switch">پاسخ خودکار بده</string>
+    <string name="duo_auto_sub">وقتی رانندگی می‌کنید یا سرتان شلوغ است: به تماس بی‌پاسخ یا پیامک، هر ۲ ساعت یک بار برای هر شماره، از همان سیم‌کارت این پیام فرستاده می‌شود.</string>
+    <string name="duo_auto_default">الان پشت فرمانم، به‌زودی باهاتون تماس می‌گیرم.</string>
+    <string name="duo_auto_calls">تماس‌های بی‌پاسخ</string>
+    <string name="duo_auto_sms">پیامک‌ها</string>
+    <string name="duo_auto_contacts">فقط مخاطبین من</string>
 </resources>

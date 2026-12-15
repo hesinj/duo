@@ -11,6 +11,7 @@
     <color name="ok">#4CD787</color>
     <color name="warn">#F0B03F</color>
     <color name="bad">#FF5F6D</color>
+    <color name="surface_on_brand">#FFFFFF</color>
     <color name="icon_bg">#120F24</color>
     <bool name="light_bars">false</bool>
 </resources>

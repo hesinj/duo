@@ -36,6 +36,9 @@ struct RecentsView: View {
                                     .background(Color(.tertiarySystemFill), in: Capsule())
                             }
                             if e.dur > 0 { Text(DuoDate.duration(Int(e.dur))) }
+                            if e.name == nil && model.isSpam(e.num) {   // Duo
+                                Label("Nuisance", systemImage: "exclamationmark.shield.fill").foregroundStyle(.orange)
+                            }
                         }
                         .font(.caption).foregroundStyle(.secondary)
                     }
@@ -54,6 +57,13 @@ struct RecentsView: View {
                     Button { callBack(e) } label: { Label("Call", systemImage: "phone") }
                     Button { message(e.num) } label: { Label("Message", systemImage: "message") }
                     Button { UIPasteboard.general.string = e.num } label: { Label("Copy", systemImage: "doc.on.doc") }
+                    if model.duoAutoReply != nil {   // Duo: the nuisance list kept on the Android phone
+                        if model.isSpam(e.num) {
+                            Button { model.reportSpam(e.num, false) } label: { Label("Not a Nuisance Call", systemImage: "checkmark.shield") }
+                        } else {
+                            Button { model.reportSpam(e.num, true) } label: { Label("Report as Nuisance", systemImage: "exclamationmark.shield") }
+                        }
+                    }
                     if model.isBlocked(e.num) {
                         Button { model.setBlocked(e.num, false) } label: { Label("Unblock this Caller", systemImage: "hand.raised.slash") }
                     } else {

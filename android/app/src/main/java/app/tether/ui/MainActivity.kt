@@ -109,7 +109,8 @@ class MainActivity : Screen() {
             orientation = LinearLayout.HORIZONTAL
             steps.forEachIndexed { i, s ->
                 addView(View(this@MainActivity).apply {
-                    background = shape(if (s.done) R.color.ok else if (i == next) R.color.accent else R.color.surface, 2)
+                    background = if (s.done || i == next) brandGradient().apply { cornerRadius = dp(2).toFloat(); if (i == next && !s.done) alpha = 150 }
+                        else shape(R.color.stroke, 2)
                 }, LinearLayout.LayoutParams(0, dp(4), 1f).apply { if (i > 0) marginStart = dp(4) })
             }
         }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
@@ -187,6 +188,7 @@ class MainActivity : Screen() {
         }))
         top.addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
         status.addView(top)
+        if (linked) brandify(status)   // Duo: linked is the moment to celebrate
 
         // Two numbers worth a glance: the paired devices and whether call audio works.
         val tiles = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }

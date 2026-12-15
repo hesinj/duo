@@ -61,6 +61,38 @@ struct PhoneWidgetView: View {
                     BatteryLabel(level: s.battery, charging: s.charging).font(.caption)
                     if let sim = s.sims.first { HStack { SignalBars(level: sim.signal); Text(sim.net ?? "").font(.caption2) } }
                 }
+            case .systemMedium:
+                HStack(spacing: 16) {
+                    ZStack {
+                        Circle().stroke(violet.opacity(0.2), lineWidth: 8)
+                        Circle().trim(from: 0, to: CGFloat(s.battery) / 100)
+                            .stroke(LinearGradient(colors: [violet, pink], startPoint: .top, endPoint: .bottom),
+                                    style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                        VStack(spacing: 0) {
+                            Text("\(s.battery)%").font(.title3.weight(.bold).monospacedDigit())
+                            if s.charging { Image(systemName: "bolt.fill").font(.caption2).foregroundStyle(.green) }
+                        }
+                    }
+                    .frame(width: 84, height: 84)
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 6) {
+                            Image(systemName: s.linked ? "link" : "link.badge.plus").foregroundStyle(s.linked ? violet : .secondary)
+                            Text(s.device).font(.headline).lineLimit(1)
+                        }
+                        ForEach(s.sims, id: \.self) { sim in
+                            HStack(spacing: 6) {
+                                SignalBars(level: sim.signal)
+                                Text(sim.name).font(.caption.weight(.semibold)).lineLimit(1)
+                                Spacer(minLength: 4)
+                                Text(sim.balance ?? sim.net ?? "").font(.caption.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
+                                    .minimumScaleFactor(0.7)
+                            }
+                        }
+                        Spacer(minLength: 0)
+                        Text(s.updated, style: .relative).font(.caption2).foregroundStyle(.secondary)
+                    }
+                }
             case .accessoryCircular:
                 Gauge(value: Double(s.battery), in: 0...100) { Image(systemName: "iphone.gen2") } currentValueLabel: { Text("\(s.battery)") }
                     .gaugeStyle(.accessoryCircular)
@@ -72,7 +104,10 @@ struct PhoneWidgetView: View {
                     }
                     BatteryLabel(level: s.battery, charging: s.charging).font(.title3.weight(.semibold))
                     ForEach(s.sims, id: \.self) { sim in
-                        HStack(spacing: 6) { SignalBars(level: sim.signal); Text(sim.net ?? sim.name).font(.caption).lineLimit(1) }
+                        HStack(spacing: 6) {
+                            SignalBars(level: sim.signal)
+                            Text(sim.balance ?? sim.net ?? sim.name).font(.caption).lineLimit(1).minimumScaleFactor(0.7)
+                        }
                     }
                     Spacer(minLength: 0)
                     Text(s.updated, style: .relative).font(.caption2).foregroundStyle(.secondary)
@@ -104,8 +139,8 @@ struct DuoPhoneWidget: Widget {
             PhoneWidgetView(entry: entry).duoWidgetBackground()
         }
         .configurationDisplayName("Android phone")
-        .description("Battery and signal of the Android phone Duo is linked to.")
-        .supportedFamilies([.systemSmall, .accessoryRectangular, .accessoryCircular])
+        .description("Battery, signal and credit of the Android phone Duo is linked to.")
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular])
     }
 }
 

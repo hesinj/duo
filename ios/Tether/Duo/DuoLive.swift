@@ -17,11 +17,12 @@ import ActivityKit
 
     static func snapshot(_ st: StatusBody, linked: Bool) -> DuoPhoneSnapshot {
         DuoPhoneSnapshot(device: st.device, battery: st.battery, charging: st.charging, linked: linked,
-                         sims: st.sims.map { .init(name: $0.name, signal: max(0, min(4, $0.signal)), net: $0.net) }, updated: Date())
+                         sims: st.sims.map { .init(name: $0.name, signal: max(0, min(4, $0.signal)), net: $0.net, balance: DuoBalance.text(sub: $0.sub)) }, updated: Date())
     }
 
     /// Called on every status and link change.
     static func update(status: StatusBody?, linked: Bool) {
+        DuoWatchLink.shared.changed()   // the Apple Watch app
         guard let status else { return }
         let s = snapshot(status, linked: linked)
         let previous = last

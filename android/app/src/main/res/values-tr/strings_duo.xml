@@ -64,4 +64,13 @@
     <string name="duo_backup_wrong_password">Parola yanlış veya dosya bozuk</string>
     <string name="duo_backup_not_backup">Bu bir Duo yedek dosyası değil</string>
     <string name="duo_backup_failed">Yedekleme çalışmadı. Tekrar deneyin.</string>
+    <string name="duo_rules_block_spam">Rahatsız edici aramaları reddet</string>
+    <string name="duo_rules_block_spam_sub">Bildirdiğiniz numaralar ve bir haftada 3 kez cevapsız arayan bilinmeyen numaralar. Şu an listede: %1$d.</string>
+    <string name="duo_auto_title">Otomatik yanıt</string>
+    <string name="duo_auto_switch">Otomatik yanıtla</string>
+    <string name="duo_auto_sub">Araç kullanırken veya meşgulken: cevapsız arama ya da mesaja her numaraya 2 saatte bir, geldiği SIM\'den bu mesaj gider.</string>
+    <string name="duo_auto_default">Şu an araç kullanıyorum, birazdan sizi ararım.</string>
+    <string name="duo_auto_calls">Cevapsız aramalar</string>
+    <string name="duo_auto_sms">Mesajlar</string>
+    <string name="duo_auto_contacts">Yalnızca kişilerim</string>
 </resources>

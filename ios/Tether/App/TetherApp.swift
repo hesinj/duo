@@ -140,6 +140,7 @@ struct TetherApp: App {
             .onContinueUserActivity("INStartCallIntent") { Router.shared.continueActivity($0) }
             .onContinueUserActivity("INStartAudioCallIntent") { Router.shared.continueActivity($0) }
             .modifier(AppLockCover())   // Duo: Face ID lock
+            .onAppear { DuoWatchLink.shared.start() }   // Duo: the Apple Watch app
             .onChangeCompat(of: phase) { p in
                 AppModel.shared.appActive = p == .active
                 AppLock.shared.sceneChanged(active: p == .active, background: p == .background)

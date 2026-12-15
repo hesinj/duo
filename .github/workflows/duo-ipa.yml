@@ -46,6 +46,28 @@ jobs:
           mkdir -p work/Payload dist
           cp -R "$app" work/Payload/
           (cd work && zip -qry "../dist/Duo-$version-unsigned.ipa" Payload)
+      # Duo: the same app with the Apple Watch app inside (Payload/Duo.app/Watch). A second IPA, because not every
+      # sideloading tool installs watch apps; the plain IPA above stays the one to use without a watch.
+      - name: Apple Watch app (Release, unsigned)
+        id: watch
+        continue-on-error: true
+        working-directory: ios
+        run: >
+          xcodebuild -project Tether.xcodeproj -scheme DuoWatch -configuration Release
+          -destination 'generic/platform=watchOS' -derivedDataPath build-watch -skipMacroValidation
+          CODE_SIGNING_ALLOWED=NO build -quiet
+      - name: Package the IPA with the watch app
+        if: steps.watch.outcome == 'success'
+        run: |
+          watch=$(find ios/build-watch/Build/Products/Release-watchos -maxdepth 1 -name '*.app' | head -1)
+          app=$(ls -d work/Payload/*.app | head -1)
+          version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")
+          rm -rf work2 && mkdir -p work2 && cp -R work/Payload work2/
+          app2=$(ls -d work2/Payload/*.app | head -1)
+          mkdir -p "$app2/Watch" && cp -R "$watch" "$app2/Watch/"
+          codesign -f -s - "$app2/Watch/$(basename "$watch")"
+          codesign -f -s - --entitlements ios/DuoShared/AppGroup.entitlements "$app2"
+          (cd work2 && zip -qry "../dist/Duo-$version-with-watch-unsigned.ipa" Payload)
       - uses: actions/upload-artifact@v4
         with:
           name: Duo-iPhone

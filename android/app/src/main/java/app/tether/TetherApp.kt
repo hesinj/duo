@@ -25,6 +25,7 @@ class TetherApp : Application() {
     val prefs by lazy { getSharedPreferences("app", Context.MODE_PRIVATE) }
     /** Duo: call rules (unknown callers, quiet hours, decline with a text). */
     val duoRules by lazy { app.tether.duo.DuoRulesEngine(this) }
+    val duoAssist by lazy { app.tether.duo.DuoAssist(this) }
 
     override fun onCreate() {
         super.onCreate()

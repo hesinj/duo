@@ -111,7 +111,7 @@ class BackupActivity : Screen() {
     companion object {
         private const val REQ_SAVE = 41; private const val REQ_OPEN = 42; private const val REQ_XML = 43
         /** Duo's own settings files in a backup. */
-        val SETTINGS = listOf("duo_call_rules", "duo_messengers")
+        val SETTINGS = listOf("duo_call_rules", "duo_messengers", "duo_assist")
 
         /** Reads everything and writes the encrypted file (also used by tests). */
         fun save(ctx: Context, uri: Uri, pw: CharArray) {

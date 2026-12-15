@@ -1,6 +1,7 @@
 package app.tether.ext
 
 import app.tether.TetherApp
+import app.tether.duo.DuoAssistExtension
 import app.tether.duo.NotifyExtension
 import app.tether.core.ext.EchoExtension
 import app.tether.core.ext.TetherExtension
@@ -13,4 +14,5 @@ import app.tether.core.ext.TetherExtension
 fun phoneExtensions(app: TetherApp): List<TetherExtension> = listOf(
     EchoExtension(),
     NotifyExtension(app),   // Duo: messenger notifications
+    DuoAssistExtension(app),   // Duo: auto-reply and nuisance callers
 )

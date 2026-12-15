@@ -24,10 +24,66 @@ struct CallNumberIntent: AppIntent {
     }
 }
 
+/// Duo: waits a few seconds for the link (a Shortcut may start the app in the background).
+@MainActor private func duoLinked() async -> Bool {
+    for _ in 0..<16 {
+        if AppModel.shared.linkState.isConnected { return true }
+        try? await Task.sleep(for: .milliseconds(500))
+    }
+    return AppModel.shared.linkState.isConnected
+}
+
+/// Duo: "Send a text with Duo" for Shortcuts automations and Siri.
+struct SendTextIntent: AppIntent {
+    static let title: LocalizedStringResource = "Send a Text"
+    static let description = IntentDescription("Sends an SMS from the Android phone's SIM.")
+    static let openAppWhenRun = false
+
+    @Parameter(title: "Number", requestValueDialog: "To which number?")
+    var number: String
+    @Parameter(title: "Message", requestValueDialog: "What should it say?")
+    var message: String
+
+    static var parameterSummary: some ParameterSummary { Summary("Send \(\.$message) to \(\.$number)") }
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        guard let n = DialLink.findNumber(in: number) ?? DialLink.dialable(number) else {
+            throw $number.needsValueError("That is not a phone number. To which number?")
+        }
+        let body = message.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !body.isEmpty else { throw $message.needsValueError("What should it say?") }
+        guard await duoLinked() else { return .result(dialog: "The Android phone is not linked. Open Duo and try again.") }
+        AppModel.shared.sendSms(to: n, body: body, sub: nil)
+        return .result(dialog: "Sent.")
+    }
+}
+
+/// Duo: rings the Android phone loudly (Find phone).
+struct FindPhoneIntent: AppIntent {
+    static let title: LocalizedStringResource = "Ring My Android Phone"
+    static let description = IntentDescription("Rings the Android phone loudly for up to 30 seconds, even on silent.")
+    static let openAppWhenRun = false
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        guard await duoLinked() else { return .result(dialog: "The Android phone is not linked. Open Duo and try again.") }
+        guard AppModel.shared.status?.tools?.find == true else { return .result(dialog: "This Android phone cannot ring from here.") }
+        AppModel.shared.setFinding(true)
+        return .result(dialog: "Ringing your Android phone.")
+    }
+}
+
 struct TetherShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: CallNumberIntent(),
                     phrases: ["Call with \(.applicationName)", "Call a number with \(.applicationName)"],
                     shortTitle: "Call a Number", systemImageName: "phone")
+        AppShortcut(intent: SendTextIntent(),
+                    phrases: ["Send a text with \(.applicationName)", "Text with \(.applicationName)"],
+                    shortTitle: "Send a Text", systemImageName: "message")
+        AppShortcut(intent: FindPhoneIntent(),
+                    phrases: ["Ring my Android phone with \(.applicationName)", "Find my phone with \(.applicationName)"],
+                    shortTitle: "Ring My Android Phone", systemImageName: "bell.and.waves.left.and.right")
     }
 }

@@ -6,7 +6,7 @@ import ActivityKit
 /// Duo: what the widget and the Live Activity show of the Android phone. Written by the app (DuoLive), read by the
 /// widget extension. Compiled into both targets.
 struct DuoPhoneSnapshot: Codable, Equatable {
-    struct Sim: Codable, Equatable, Hashable { var name: String; var signal: Int; var net: String? }
+    struct Sim: Codable, Equatable, Hashable { var name: String; var signal: Int; var net: String?; var balance: String? = nil }
     var device: String
     var battery: Int
     var charging: Bool

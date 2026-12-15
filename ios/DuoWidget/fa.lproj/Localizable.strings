@@ -3,3 +3,6 @@
 "Battery and signal of the Android phone Duo is linked to." = "باتری و آنتن گوشی اندرویدی که دوو به آن وصل است.";
 "Linked" = "وصل";
 "Not linked" = "وصل نیست";
+
+/* Duo 1.5 */
+"Battery, signal and credit of the Android phone Duo is linked to." = "باتری، آنتن و شارژ سیم‌کارت گوشی اندرویدی که دوو به آن وصل است.";

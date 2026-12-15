@@ -17,10 +17,14 @@ struct MessagesView: View {
     @State private var confirmDeleteSelected = false
     /// "Read All" from the row at the top of the list: asks first (it marks the texts read on the Android phone too).
     @State private var confirmReadAll = false
+    // Duo: folders, bank summary, group text
+    @State private var folder: DuoFolder = .inbox
+    @State private var showBank = false
+    @State private var showGroup = false
 
     private var selecting: Bool { editMode.isEditing }
     private var visibleConversations: [Conversation] {
-        unreadOnly ? model.conversations.filter { $0.unread > 0 } : model.conversations
+        DuoInbox.shared.arrange(unreadOnly ? model.conversations.filter { $0.unread > 0 } : model.conversations, folder: folder)
     }
     /// Only conversations that are still on screen are acted on: one deleted or filtered out meanwhile is not.
     private var selected: [Conversation] { visibleConversations.filter { selection.contains($0.thread) } }
@@ -67,7 +71,27 @@ struct MessagesView: View {
         }
     }
 
+    @ViewBuilder private func pinButton(_ c: Conversation) -> some View {
+        let pinned = DuoInbox.shared.isPinned(c)
+        Button { withAnimation { DuoInbox.shared.setPinned(c, !pinned) } } label: {
+            Label(pinned ? "Unpin" : "Pin", systemImage: pinned ? "pin.slash" : "pin")
+        }
+    }
+
+    @ViewBuilder private func archiveButton(_ c: Conversation) -> some View {
+        let archived = DuoInbox.shared.isArchived(c)
+        Button { withAnimation { DuoInbox.shared.setArchived(c, !archived) } } label: {
+            Label(archived ? "Unarchive" : "Archive", systemImage: archived ? "tray.and.arrow.up" : "archivebox")
+        }
+    }
+
     @ViewBuilder private func conversationMenu(_ c: Conversation) -> some View {
+        pinButton(c)
+        archiveButton(c)
+        let promo = DuoInbox.shared.isPromotion(c)
+        Button { withAnimation { DuoInbox.shared.setPromotion(c, !promo) } } label: {
+            Label(promo ? "Not a Promotion" : "Move to Promotions", systemImage: promo ? "tray" : "megaphone")
+        }
         muteButton(c)
         if model.isBlocked(c.address) {
             Button { model.setBlocked(c.address, false) } label: { Label("Unblock", systemImage: "hand.raised.slash") }
@@ -97,6 +121,11 @@ struct MessagesView: View {
                         .accessibilityIdentifier("searchHit.\(m.id)")
                     }
                 } else {
+                    if !selecting {
+                        DuoFolderBar(folder: $folder, openBank: { showBank = true }, openGroup: { showGroup = true })
+                            .listRowInsets(EdgeInsets())
+                            .listRowSeparator(.hidden)
+                    }
                     // Many unread texts (an SMS app's backlog): Read All in plain sight, not only in the Edit menu.
                     if !selecting && model.unreadTotal > 0 {
                         HStack {
@@ -114,6 +143,7 @@ struct MessagesView: View {
                         NavigationLink(value: c.thread) { ConversationRow(conversation: c) }
                             .accessibilityIdentifier("conversation.\(c.thread)")
                             .swipeActions(edge: .leading) {
+                                pinButton(c).tint(.orange)
                                 if c.unread > 0 {
                                     Button { model.markRead(threads: [c.thread]) } label: { Label("Read", systemImage: "envelope.open") }
                                         .tint(.blue)
@@ -121,6 +151,7 @@ struct MessagesView: View {
                             }
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                                 Button(role: .destructive) { deleting = c } label: { Label("Delete", systemImage: "trash") }
+                                archiveButton(c).tint(.gray)
                                 muteButton(c).tint(.indigo)
                             }
                             .contextMenu { conversationMenu(c) }
@@ -137,6 +168,9 @@ struct MessagesView: View {
                                            description: Text(model.isPaired ? "" : "Pair with your Android phone in the Link tab."))
                 } else if unreadOnly && visibleConversations.isEmpty && search.isEmpty {
                     EmptyStateView("No Unread Messages", systemImage: "envelope.open")
+                } else if visibleConversations.isEmpty && search.isEmpty && folder != .inbox {
+                    EmptyStateView(folder == .promotions ? LocalizedStringKey("No promotions") : LocalizedStringKey("Nothing archived"),
+                                   systemImage: folder.icon)
                 }
             }
             .confirmationDialog("Mark all as read?", isPresented: $confirmReadAll, titleVisibility: .visible) {
@@ -174,7 +208,9 @@ struct MessagesView: View {
             .searchable(text: $search, prompt: Text("Search messages"))
             .scrollDismissesKeyboard(.immediately)
             .refreshable { model.requestSync() }
-            .navigationTitle(unreadOnly ? LocalizedStringKey("Unread") : LocalizedStringKey("Messages"))
+            .navigationTitle(unreadOnly ? LocalizedStringKey("Unread") : folder == .inbox ? LocalizedStringKey("Messages") : folder.title)
+            .sheet(isPresented: $showBank) { DuoBankView().environment(\.appModel, AppModel.shared) }
+            .sheet(isPresented: $showGroup) { DuoGroupComposeView().environment(\.appModel, AppModel.shared) }
             .toolbar(selecting ? .hidden : .automatic, for: .tabBar)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -273,11 +309,15 @@ struct ConversationRow: View {
     @ViewBuilder private var bodyContent: some View {
         HStack(spacing: 10) {
             // Unread marker, where Messages puts it.
-            Circle().fill(conversation.unread > 0 ? Color.blue : Color.clear).frame(width: 10, height: 10)
+            Circle().fill(conversation.unread > 0 ? AnyShapeStyle(DuoStyle.brand) : AnyShapeStyle(Color.clear)).frame(width: 10, height: 10)   // Duo
             Avatar(name: model.displayName(conversation.address), photo: model.photo(for: conversation.address), size: 46)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(model.displayName(conversation.address)).font(.body.weight(.semibold)).lineLimit(1)
+                    if DuoInbox.shared.isPinned(conversation) {
+                        Image(systemName: "pin.fill").font(.caption).foregroundStyle(.orange)
+                            .accessibilityLabel(Text("Pinned"))
+                    }
                     if model.isMuted(conversation.thread) {
                         Image(systemName: "moon.fill").font(.caption).foregroundStyle(.secondary)
                             .accessibilityLabel(Text("Alerts hidden"))
