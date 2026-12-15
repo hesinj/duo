@@ -33,6 +33,14 @@ import java.util.concurrent.ConcurrentHashMap
 @SuppressLint("MissingPermission")
 class BlePeripheral(private val ctx: Context, private val onTransport: (Transport) -> Unit) {
     companion object {
+        /**
+         * Debug only (`tools/dbg.sh l2cap off`): no L2CAP listener, so clients link over GATT (comparing transports).
+         * Switches itself off after [TestGuards.ONLY_MS] ([TestGuards.noL2capActive]).
+         */
+        fun noL2cap(ctx: Context): Boolean = TestGuards.noL2capActive(
+            ctx.getSharedPreferences("debug", Context.MODE_PRIVATE).getLong(NO_L2CAP_AT, 0L), System.currentTimeMillis())
+        const val NO_L2CAP_AT = "no_l2cap_at"
+
         const val TAG = "Tether"
         val SERVICE: UUID = UUID.fromString("BC1FD1BB-300C-4CC7-AE50-2F5772B8D3AC")
         /** Duo: manufacturer data company id (0xFFFF, "no company", for tests and private use) and the key tag. */
@@ -75,7 +83,7 @@ class BlePeripheral(private val ctx: Context, private val onTransport: (Transpor
         running = true
         try {
             // L2CAP channels need Android 10; Android 8 and 9 link over GATT only (the PSM read answers empty).
-            if (Build.VERSION.SDK_INT >= 29) startL2cap()
+            if (Build.VERSION.SDK_INT >= 29 && !noL2cap(ctx)) startL2cap()
             startGatt()
             startAdvertising()
             Log.i(TAG, "peripheral up, psm=$psm")
@@ -94,6 +102,7 @@ class BlePeripheral(private val ctx: Context, private val onTransport: (Transpor
         advSet = null
         runCatching { l2cap?.close() }
         l2cap = null
+        psm = 0   // a later start without L2CAP must not offer the closed channel's PSM
         gattPipes.values.forEach { it.close() }
         gattPipes.clear()
         runCatching { server?.close() }

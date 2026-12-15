@@ -130,18 +130,23 @@ public struct CallInfo: Codable, Equatable, Hashable, Sendable {
     /// failed the call) or "ended" (the short call-ended beep). Nil from older Android phone apps and when there is no
     /// tone. Clients play busy and congestion themselves (``CallEndTone``); "ended" is not played.
     public var tone: String?
+    /// On an outgoing call that is dialing or connecting: whether the network said the far end rings (ALERTING), from
+    /// the Android phone's precise call state. `false`: the phone follows the call's progress and the far end does not
+    /// ring yet; nil: the phone cannot tell (older Android phone apps, phones without precise call state, its helper
+    /// not running). Clients ring back only from `true`, or after ``RingbackGate/fallbackSeconds`` when it is nil.
+    public var alerting: Bool?
 
     enum CodingKeys: String, CodingKey {
-        case cid, num, name, state, dir, sub, since, cause, hold, elsewhere, tone
+        case cid, num, name, state, dir, sub, since, cause, hold, elsewhere, tone, alerting
         case at = "where"
     }
 
     public init(cid: String, num: String, name: String? = nil, state: String, dir: String,
                 sub: Int? = nil, since: Int64? = nil, cause: String? = nil, hold: Bool = false,
-                elsewhere: Bool? = nil, at: String? = nil, tone: String? = nil) {
+                elsewhere: Bool? = nil, at: String? = nil, tone: String? = nil, alerting: Bool? = nil) {
         self.cid = cid; self.num = num; self.name = name; self.state = state; self.dir = dir
         self.sub = sub; self.since = since; self.cause = cause; self.hold = hold
-        self.elsewhere = elsewhere; self.at = at; self.tone = tone
+        self.elsewhere = elsewhere; self.at = at; self.tone = tone; self.alerting = alerting
     }
 
     public var isElsewhere: Bool { elsewhere == true }
@@ -633,10 +638,37 @@ public struct HangUpGuard: Sendable {
 
     public mutating func check(cid: String, ended: Bool, now: Date = Date()) -> Verdict {
         guard let t = hungUp[cid] else { return .pass }          // any other call, including every new one
-        if ended { hungUp[cid] = nil; return .pass }               // the end we wanted: let it close what is left
+        // The end we wanted: let it close what is left, but keep the entry. When the network is slow to confirm a hang-up,
+        // Android reverts the call to active after its 5 s wait and ends it a moment later; that revert came here as a
+        // live call "elsewhere" after the call had ended on the iPhone (2026-12-06, a VoLTE hang-up took 5.2 s).
+        if ended { return .pass }
         let age = now.timeIntervalSince(t)
         if age > 30 { hungUp[cid] = nil; return .drop }            // give up asking; never resurrect it
         if age > 2 { hungUp[cid] = now; return .dropAndResend }
         return .drop
+    }
+}
+
+/// A call answered here that the Android phone still reports ringing: the call.answer may have been lost (on L2CAP the
+/// Android phone drops a damaged record and re-sends its calls' states afterwards, protocol §4). Ask again once the
+/// answer is more than 2 s old, at most every 2 s, for 30 s; any other state (connected, ended, answered elsewhere) ends
+/// it. Android's Telecom ignores an answer for a call that no longer rings, so a late duplicate changes nothing.
+public struct AnswerGuard: Sendable {
+    private var answeredAt: [String: Date] = [:]
+    public init() {}
+
+    public mutating func answered(_ cid: String, at: Date = Date()) { answeredAt[cid] = at }
+    public mutating func forget(_ cid: String) { answeredAt[cid] = nil }
+    public mutating func reset() { answeredAt.removeAll() }
+    public func contains(_ cid: String) -> Bool { answeredAt[cid] != nil }
+
+    /// Whether to send call.answer again, for a state of [cid] ([stillRinging]: ringing here, not elsewhere, not ended).
+    public mutating func shouldResend(cid: String, stillRinging: Bool, now: Date = Date()) -> Bool {
+        guard let t = answeredAt[cid] else { return false }
+        guard stillRinging else { answeredAt[cid] = nil; return false }
+        let age = now.timeIntervalSince(t)
+        if age > 30 { answeredAt[cid] = nil; return false }        // give up asking
+        if age > 2 { answeredAt[cid] = now; return true }
+        return false
     }
 }

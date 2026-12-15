@@ -37,6 +37,29 @@ struct MessagesView: View {
         withAnimation { editMode = .inactive }
     }
 
+    /**
+     * The list always has a selection, so it offers the two-finger swipe that selects several conversations at once, as
+     * Messages does (#93). Outside selecting, a row the list selects by a tap is opened and not kept (since 1.3.1 a tap
+     * must open the conversation); several rows (the two-finger swipe) start selecting with them. A search hit's tag is
+     * a message id, never kept as a conversation: its conversation opens.
+     */
+    private var listSelection: Binding<Set<Int64>> {
+        Binding(get: { selecting ? selection : [] }, set: { new in
+            if selecting { selection = new; return }
+            if !search.isEmpty {
+                if let id = new.first, let hit = searchHits.first(where: { $0.id == id }) { path = [hit.thread] }
+                return
+            }
+            if new.count > 1 {
+                hideKeyboard()
+                selection = new
+                withAnimation { editMode = .active }
+            } else if let t = new.first {
+                path = [t]
+            }
+        })
+    }
+
     @ViewBuilder private func muteButton(_ c: Conversation) -> some View {
         let muted = model.isMuted(c.thread)
         Button { model.setMuted(c.thread, !muted) } label: {
@@ -58,9 +81,8 @@ struct MessagesView: View {
 
     @ViewBuilder private var bodyContent: some View {
         NavigationStack(path: $path) {
-            // The selection binding only while selecting: with it, a tap on a row selects the conversation instead of
-            // opening it (iOS treats the row's tag, the thread id, as a selection). Opening a conversation broke in 1.3.1.
-            List(selection: selecting ? $selection : nil) {
+            // A tap on a row opens it, two fingers swiped down the rows select them (listSelection).
+            List(selection: listSelection) {
                 // Search hits are messages, whose ids must not mix with the selected conversations' ids.
                 if !search.isEmpty && !selecting {
                     let hits = searchHits
@@ -107,7 +129,6 @@ struct MessagesView: View {
             }
             .listStyle(.plain)
             .accessibilityIdentifier("messages.list")
-            .id(selecting)
             .environment(\.editMode, $editMode)
             .overlay {
                 if model.conversations.isEmpty && search.isEmpty {
@@ -300,6 +321,15 @@ struct ThreadView: View {
 
     private var address: String { model.messages(thread: thread).last?.addr ?? "" }
 
+    /// The id of the transcript's end, below the last bubble and its status line.
+    static let endID = "thread.end"
+    /// Changes when the transcript's end changes: a text added or removed, the newest one replaced (a sent text's
+    /// placeholder by the Android phone's row) or its state changing (sending, sent, not delivered).
+    static func tailKey(_ messages: [Sms]) -> String {
+        guard let last = messages.last else { return "0" }
+        return "\(messages.count)-\(last.id)-\(last.box)"
+    }
+
     /// One row of the transcript: the message plus what Messages derives from its neighbours.
     private struct Row: Identifiable {
         let message: Sms
@@ -405,17 +435,30 @@ struct ThreadView: View {
                                 .padding(.trailing, 6).padding(.top, -4).padding(.bottom, 8)
                         }
                     }
+                    // The very end of the transcript, below the last status line ("Sending…", "Sent as Text Message"):
+                    // scrolling to the last bubble left that line, and after a send the newest text, under the composer.
+                    Color.clear.frame(height: 1).id(ThreadView.endID)
                 }
                 .padding(.horizontal, 12).padding(.vertical, 8)
             }
             .accessibilityIdentifier("thread.transcript")
-            .bottomAnchoredCompat(proxy, last: reacted.messages.last?.id)
+            .bottomAnchoredCompat(proxy, last: reacted.messages.isEmpty ? nil : ThreadView.endID)
             .scrollDismissesKeyboard(.interactively)
-            .onChangeCompat(of: reacted.messages.count) { _ in
-                if let last = reacted.messages.last { withAnimation { proxy.scrollTo(last.id, anchor: .bottom) } }
+            // A new text, a sent text taking its place from the Android phone (same count, new id) or its status changing:
+            // to the end, after the layout has the new rows.
+            .onChangeCompat(of: ThreadView.tailKey(reacted.messages)) { _ in
+                DispatchQueue.main.async { withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(ThreadView.endID, anchor: .bottom) } }
+            }
+            // The keyboard coming up (the composer focused) shortens the transcript: keep its end in view, as Messages does.
+            .onChangeCompat(of: focused) { on in
+                guard on else { return }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { withAnimation { proxy.scrollTo(ThreadView.endID, anchor: .bottom) } }
             }
             .onChangeCompat(of: msgs.count) { _ in
                 if model.appActive { model.markRead(thread: thread) }
+                // A text from the other side on another SIM: the reply goes out on that one (see TextSim).
+                let preferred = model.preferredSim(for: address)
+                if preferred != sub { sub = preferred }
             }
         }
         .safeAreaInset(edge: .bottom) {
@@ -451,7 +494,7 @@ struct ThreadView: View {
             }
             ToolbarItem(placement: .navigationBarTrailing) {
                 if !selecting {
-                    Button { model.dial(address, sub: sub) } label: { Image(systemName: "phone") }
+                    Button { model.call(address, rememberedFor: address) } label: { Image(systemName: "phone") }
                         .disabled(!model.linkState.isConnected || address.isEmpty)
                         .accessibilityIdentifier("thread.call")
                 }
@@ -722,7 +765,7 @@ struct Bubble: View {
         .confirmationDialog(phone ?? "", isPresented: Binding(get: { phone != nil }, set: { if !$0 { phone = nil } }),
                             titleVisibility: .visible) {
             if let n = phone {
-                Button("Call \(n)") { model.dial(n, sub: model.preferredSim(for: message.addr)) }
+                Button("Call \(n)") { model.call(n, rememberedFor: message.addr) }
                 Button("Send message") { Router.shared.compose(to: n) }
                 Button("Copy") { UIPasteboard.general.string = n; model.flash(String(localized: "Copied")) }
             }
@@ -759,7 +802,7 @@ struct Bubble: View {
                 Button { UIPasteboard.general.url = url } label: { Label("Copy link", systemImage: "link") }
                 ShareLink(item: url) { Label("Share link", systemImage: "square.and.arrow.up") }
             case .phone(let n):
-                Button { model.dial(n, sub: model.preferredSim(for: message.addr)) } label: { Label("Call \(n)", systemImage: "phone") }
+                Button { model.call(n, rememberedFor: message.addr) } label: { Label("Call \(n)", systemImage: "phone") }
                 Button { UIPasteboard.general.string = n } label: { Label("Copy \(n)", systemImage: "doc.on.doc") }
             case .email(let a):
                 Button { UIPasteboard.general.string = a } label: { Label("Copy \(a)", systemImage: "envelope") }
@@ -902,6 +945,8 @@ struct ComposeView: View {
     @State private var to = ""
     @State private var text = ""
     @State private var sub: Int?
+    /// The SIM button was used here: the number typed afterwards no longer changes the SIM.
+    @State private var simPicked = false
     private enum Field { case to, message }
     @FocusState private var field: Field?
 
@@ -928,11 +973,13 @@ struct ComposeView: View {
                 Section {
                     TextField("Message", text: $text, axis: .vertical).lineLimit(3...8).focused($field, equals: .message)
                         .accessibilityIdentifier("compose.body")
-                    SimPicker(sub: $sub)
+                    SimPicker(sub: Binding(get: { sub }, set: { sub = $0; simPicked = true }))
                 }
             }
             .scrollDismissesKeyboard(.interactively)
             .keyboardDoneButton()
+            // The number of an existing conversation starts on that conversation's SIM, any other on Link › SIM for texts.
+            .onChangeCompat(of: to) { n in if !simPicked { sub = model.preferredSim(for: n) } }
             .navigationTitle("New message")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -940,14 +987,16 @@ struct ComposeView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Send") {
                         model.sendSms(to: to, body: text, sub: sub)
+                        // The conversation keeps the SIM this first text used, as one chosen in the conversation does.
+                        if simPicked { model.setPreferredSim(sub, for: to) }
                         done(model.thread(for: to))
                     }
                     .disabled(to.isEmpty || text.isEmpty)
                 }
             }
             .onAppear {
-                sub = model.status?.defaultSub
                 if to.isEmpty { to = initialTo }
+                sub = model.preferredSim(for: to)
                 if text.isEmpty { text = initialBody }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { field = to.isEmpty ? .to : .message }
             }

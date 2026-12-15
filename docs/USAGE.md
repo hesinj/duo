@@ -13,8 +13,13 @@ what you do on the Android phone shows up on the iPhone, and the other way round
   **Audio**: pick iPhone, Speaker or the accessory to move the call there and back. Choices made on the system
   call screen, in Control Center or on the car's screen are followed too, and a car can answer and end calls (they
   are CallKit calls, so CarPlay shows them without anything extra).
-- **Dialling**: Keypad, Recents or a contact. With two SIMs you choose the SIM; the phone's own default is used
-  otherwise. While the call connects you hear a ringback tone from the iPhone. When the number is busy or the network
+- **Dialling**: Keypad, Recents or a contact. With two SIMs the Keypad has a SIM button and Recents calls back on the
+  SIM the call used. Everywhere else (Contacts, Favourites, Messages, links, Shortcuts, Siri) **Link › Calls › SIM for
+  calls** decides: *Phone's default* (the default: the SIM chosen in your conversation with that number, else the
+  Android phone's own default for calls), always one SIM (the Keypad also starts on it), or *Ask every time* (a list of
+  the SIMs by name before the call). A SIM taken out of the phone falls back to the phone's default. While the call connects it is silent, as on a real phone, until the other phone rings; then you hear the ringback
+  tone from the iPhone until the other side answers (with an Android phone app up to 1.3.4, or where the network's
+  progress cannot be read, the tone starts 3 seconds after you dial). When the number is busy or the network
   fails the call, the iPhone plays the busy or failure tone for 3 seconds and shows **Busy** or **Call failed** (with an
   Android phone app newer than 1.2.6); hang up to stop it at once.
 - **Call waiting**: a second call rings as usual; answering it holds the first.
@@ -28,6 +33,9 @@ what you do on the Android phone shows up on the iPhone, and the other way round
   call notification (with its End button) stays, because Android requires it.
 - **Audio** is Opus at 16 kHz in both directions. The Link log lists, after each call, frames sent and received,
   gaps concealed and the link's round-trip time.
+- **Uplink method** in the Android phone app's **Settings** chooses the first route Tether tries for the client's
+  voice in the next bridged call; the other routes are still tried when it fails. **Automatic** (the default) puts
+  the route the last call-audio self-test chose first, or keeps Tether's own order.
 
 ## Calling numbers from other apps
 
@@ -52,13 +60,18 @@ there is no way to put Tether in the button list of the Contacts app or to make 
 
 - All conversations, with new texts arriving live. Long texts, emoji and right-to-left text are shown as in
   Messages; links, phone numbers and one-time codes are recognised (codes get a Copy button in the notification).
-- **Send** from either SIM (the conversation remembers the last one used). A text that could not be confirmed shows
+- **Send** from either SIM. With two SIMs a conversation starts on the SIM its other side last wrote to, so a reply goes
+  out on the SIM the text came in on; the SIM button picks another one, which the conversation remembers until the
+  other side writes on a different SIM. A new message starts on **Link › Messages › SIM for texts** (*Phone's default*
+  until you pick a SIM). Calls do not follow texts: **SIM for calls** keeps the SIM you picked in the conversation.
+  A text that could not be confirmed shows
   *Not Delivered* and is never sent twice by itself.
   For long texts split into several SMS parts, all parts must report success before the text is confirmed sent.
 - **Read state** is shared: reading on either phone marks the conversation read on both.
 - **Swipe** a conversation to delete, mute (no notifications) or block the sender; swiping it the other way marks it
   read. Deleting removes it from the Android phone too.
-- **Edit** (iPhone): *Select Messages* picks several conversations (or all) to mark them read or delete them;
+- **Edit** (iPhone): *Select Messages* picks several conversations (or all) to mark them read or delete them
+  (or swipe down over them with two fingers, as in Apple's Messages);
   *Read All* marks every conversation read (missed calls keep their badge); *Unread* shows only unread ones.
 - **Read All in one tap**: while texts are unread, the top of the Messages list shows how many with a **Read All**
   button (iPhone), and Tether Client shows a **Read all** icon beside the search field. Both ask first, then mark every

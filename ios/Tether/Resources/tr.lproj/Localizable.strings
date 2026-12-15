@@ -44,9 +44,8 @@
 "Off" = "Kapalı";
 "On" = "Açık";
 "On the Android phone, open Duo and tap Pair iPhone, then scan the code. Calls, messages, contacts and call history stay between the two phones; there is no server." = "Android telefonda Duo'yu açın ve iPhone'u eşleştir'e dokunun, sonra kodu tarayın. Aramalar, mesajlar, kişiler ve arama geçmişi iki telefon arasında kalır; sunucu yoktur.";
+"Open Duo on the Android phone and check that Bluetooth is enabled on both devices." = "Android telefonda Duo’ı açın ve her iki cihazda da Bluetooth’un açık olduğunu kontrol edin.";
 "Other" = "Diğer";
-"Out of reach" = "Erişim dışında";
-"Out of reach, will reconnect automatically" = "Erişim dışında, otomatik olarak yeniden bağlanacak";
 "Pair" = "Eşleştir";
 "Pair again" = "Yeniden eşleştir";
 "Pair with Android phone" = "Android telefonla eşleştir";
@@ -59,6 +58,8 @@
 "Running" = "Çalışıyor";
 "Save" = "Kaydet";
 "Scan the code shown in Duo on the Android phone." = "Android telefondaki Duo'da gösterilen kodu tarayın.";
+"Searching for Android phone…" = "Android telefon aranıyor…";
+"Searching…" = "Aranıyor…";
 "Search contacts" = "Kişilerde ara";
 "Search messages" = "Mesajlarda ara";
 "Send" = "Gönder";
@@ -368,3 +369,15 @@
 "Pair each Android phone once; tap one to link to it. Switching syncs that phone's texts, calls and contacts from the start." = "Her Android telefonu bir kez eşleştirin; bağlanmak için birine dokunun. Geçiş, o telefonun mesajlarını, aramalarını ve kişilerini baştan eşitler.";
 "Forget this phone?" = "Bu telefon unutulsun mu?";
 "To link to it again, scan its pairing code." = "Yeniden bağlanmak için eşleştirme kodunu tarayın.";
+
+/* Link › Calls › SIM for calls (#81) */
+"Calls" = "Aramalar";
+"SIM for calls" = "Aramalar için SIM";
+"Phone's default" = "Telefonun varsayılanı";
+"Ask every time" = "Her seferinde sor";
+"Calls from Contacts, Favourites, Messages, links and Shortcuts go out on this SIM. The Keypad starts on it, and Recents calls back on the SIM the call used. Phone's default: the SIM chosen in your conversation with that number, else the Android phone's default for calls." = "Kişiler, Favoriler, Mesajlar, bağlantılar ve Kestirmeler'den yapılan aramalar bu SIM ile yapılır. Tuş Takımı bu SIM ile açılır; Son Aramalar ise aramanın yapıldığı SIM ile geri arar. Telefonun varsayılanı: o numarayla olan sohbette seçilen SIM, yoksa Android telefonun aramalar için varsayılan SIM'i.";
+"Choose the SIM for this call." = "Bu arama için SIM seçin.";
+
+/* Link › Messages › SIM for texts */
+"SIM for texts" = "Mesajlar için SIM";
+"A new message starts on this SIM. A conversation starts on the SIM its other side last wrote to, so a reply goes out on the SIM the text came in on, or on the SIM you chose in that conversation. Phone's default: the Android phone's default for texts." = "Yeni mesaj bu SIM ile başlar. Bir sohbet, karşı tarafın en son yazdığı SIM ile başlar; yani yanıt, mesajın geldiği SIM'den ya da o sohbette sizin seçtiğiniz SIM'den gider. Telefonun varsayılanı: Android telefonun mesajlar için varsayılan SIM'i.";

@@ -228,10 +228,15 @@ class LinkService : Service() {
         .put("ble_running", ble?.running).put("advertising", ble?.advertising).put("psm", ble?.psm).put("gattSecurity", ble?.securityCheck)
         .put("isPaired", app.keys.isPaired).put("link_up", app.hub.conn?.isUp == true)
         .put("transport", app.hub.conn?.transport?.label).put("helper", app.hub.helper.state())
+        // The SIMs whose precise call state the helper follows (`alerting` for the clients' ringback), from its HELLO.
+        .put("helperPrecise", app.hub.helper.hello?.optJSONObject("precise"))
         .put("clients", org.json.JSONArray(app.hub.targets().map { c -> JSONObject().put("name", c.name).put("kind", c.kind)
             .put("transport", c.transport.label).put("audio", c === app.hub.audio.target)
             .put("link", ble?.linkParams?.get(c.transport.address)).put("phy", ble?.linkPhy?.get(c.transport.address)) }))
         .put("paired", org.json.JSONArray(app.keys.centrals().map { it.name }))
+
+    /** Stops and starts the BLE peripheral (debug: after `l2cap on|off`). */
+    fun restartBle() { ble?.stop(); ble?.start() }
 
     companion object {
         const val TAG = "Tether"

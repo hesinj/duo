@@ -77,6 +77,32 @@ class CallTrackerTest {
         assertNotNullConnectedAt()
     }
 
+    @Test fun ringbackFollowsAlertingAndNeverComesBackForTheSameCall() {
+        h(call("o", "dialing", "out").copy(alerting = false)); assertTrue(sink.ringback)
+        assertFalse("the phone follows the progress: no fallback", sink.ringbackPlays(after = 60.0))
+        assertTrue(sink.logged.toString(), sink.logged.any { "silent until the far end rings" in it })
+        h(call("o", "dialing", "out").copy(alerting = true)); assertTrue("the far end rings", sink.ringbackPlays())
+        assertTrue(sink.logged.any { "the far end rings (alerting)" in it })
+        sink.ringGate.farEndHeard()
+        h(call("o", "dialing", "out").copy(alerting = true))
+        assertFalse("#64: a repeated dialing after the far end was heard stays silent", sink.ringbackPlays())
+        h(call("o", "active", "out"), call("o", "dialing", "out").copy(alerting = true))
+        assertFalse(sink.ringback)
+    }
+
+    @Test fun ringbackFallsBackWithoutAlerting() {
+        t.performStart("L", "+10000000002", null)
+        h(call("o", "dialing", "out"))
+        assertFalse(sink.ringbackPlays()); assertTrue(sink.ringbackPlays(after = 3.0))
+        assertTrue(sink.logged.toString(), sink.logged.any { "no alerting from the Android phone yet" in it })
+    }
+
+    @Test fun aCallOnAnotherClientEndsItsRingbackHere() {
+        h(call("o", "dialing", "out").copy(alerting = true)); assertTrue(sink.ringbackPlays())
+        h(call("o", "dialing", "out", elsewhere = true))
+        assertFalse(sink.ringback)
+    }
+
     private fun assertNotNullConnectedAt() = assertTrue(t.calls.single().connectedAt != null)
 
     @Test fun hangUpGuardDropsLateStatesThenAsksAgain() {
@@ -143,6 +169,33 @@ class CallTrackerTest {
         assertEquals(listOf("1", "2", "#"), link.sent.filter { it.t == T.CALL_DTMF }.map { it.b.getString("d") })
         t.performMute(true)
         assertTrue(link.last(T.CALL_MUTE).b.getBoolean("on"))
+    }
+
+    /** A call.answer lost on the link (protocol §4): the Android phone re-sends "ringing" and the answer goes again. */
+    @Test fun anAnswerIsSentAgainWhileThePhoneStillReportsRinging() {
+        h(call("a", "ringing"))
+        val l = t.localOf("a")!!
+        t.performAnswer(l)
+        fun answers() = link.sent.count { it.t == T.CALL_ANSWER }
+        clock += 500; h(call("a", "ringing"))
+        assertEquals("the answer is still on its way", 1, answers())
+        clock += 2_000; h(call("a", "ringing"))
+        assertEquals(2, answers())
+        clock += 500; h(call("a", "ringing"))
+        assertEquals("at most every 2 s", 2, answers())
+        h(call("a", "active"))
+        clock += 5_000; h(call("a", "active"))
+        assertEquals("connected: never again", 2, answers())
+    }
+
+    @Test fun noAnswerIsSentAgainAfterAHangUpOrForACallAnsweredElsewhere() {
+        h(call("a", "ringing"), call("b", "ringing"))
+        t.performAnswer(t.localOf("a")!!)
+        t.performEnd(t.localOf("a")!!)
+        t.performAnswer(t.localOf("b")!!)
+        clock += 3_000
+        h(call("a", "ringing"), call("b", "ringing", elsewhere = true))
+        assertEquals(2, link.sent.count { it.t == T.CALL_ANSWER })
     }
 
     @Test fun callWaitingOrdersTheCurrentCallFirst() {

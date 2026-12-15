@@ -33,6 +33,11 @@ struct LinkView: View {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(model.peerName).font(.headline)
                                 Text(stateLine).font(.subheadline).foregroundStyle(.secondary)
+                                if model.linkState == .searching {
+                                    Text("Open Duo on the Android phone and check that Bluetooth is enabled on both devices.")
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                }
                             }
                         }
                         .padding(.vertical, 6)
@@ -73,6 +78,8 @@ struct LinkView: View {
                         LabeledContent("Default phone app", value: s.dialer ? String(localized: "Duo") : String(localized: "Not set"))
                         LabeledContent("Wireless debugging", value: s.adbWifi ? String(localized: "On") : String(localized: "Off"))
                     }
+                    CallSimSection(sims: s.sims)
+                    TextSimSection(sims: s.sims)
                     Section {
                         NetToggle(title: "Mobile data", icon: "antenna.radiowaves.left.and.right", what: "data", value: model.net?.data)
                         if s.sims.count > 1, let current = model.net?.dataSub {
@@ -269,6 +276,12 @@ struct LinkView: View {
                 if ProcessInfo.processInfo.arguments.contains("-TetherDemoPhoneTools") {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1) { scroller.scrollTo("phonetools", anchor: .top) }
                 }
+                if ProcessInfo.processInfo.arguments.contains("-TetherDemoCallSim") {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1) { scroller.scrollTo("callsim", anchor: .top) }
+                }
+                if ProcessInfo.processInfo.arguments.contains("-TetherDemoTextSim") {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1) { scroller.scrollTo("textsim", anchor: .top) }
+                }
                 if ProcessInfo.processInfo.arguments.contains("-TetherDemoVPN") {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1) { scroller.scrollTo("vpn", anchor: .top) }
                 }
@@ -298,7 +311,7 @@ struct LinkView: View {
         switch model.linkState {
         case .connected(let t): String(localized: "Connected over \(t == "l2cap" ? "L2CAP" : "GATT")")
         case .connecting, .handshaking: String(localized: "Connecting…")
-        case .searching: model.isPaired ? String(localized: "Out of reach, will reconnect automatically") : String(localized: "Not paired")
+        case .searching: model.isPaired ? String(localized: "Searching for Android phone…") : String(localized: "Not paired")
         case .poweredOff: String(localized: "Bluetooth is off")
         case .unauthorized: String(localized: "Allow Bluetooth for Duo in Settings")
         case .unpaired: String(localized: "Not paired")

@@ -1,13 +1,15 @@
 #!/bin/sh
 # Sends a debug command to the Tether app (adb-only hook) and prints its answer.
 #   tools/dbg.sh state | pair_code | loopback | probe | helper_start | helper_quit | helper_cmd
-#   tools/dbg.sh fake_incoming [ring-iphone] [num] | fake_outgoing [ring-iphone] [busy|congestion] | fake_end [busy|congestion|ended] | dryrun_on | dryrun_off
+#   tools/dbg.sh fake_incoming [ring-iphone] [num] | fake_outgoing [ring-iphone] [busy|congestion] [alerting [ms]|silent|none] | fake_end [busy|congestion|ended] | dryrun_on | dryrun_off
 #     (test line only; ring-iphone lets the ring / call reach a linked iPhone on purpose; busy / congestion: the call ends
-#     with that `tone` like a busy or failed number, fake_outgoing after 4 s of dialing)
+#     with that `tone` like a busy or failed number, fake_outgoing after 4 s of dialing; alerting [ms]: the call's state
+#     says `alerting` false at once and true after ms (default 2000), answered 4 s later; silent: `alerting` stays false,
+#     answered after 6 s; none: no `alerting` at all (an older phone: clients ring back 3 s after the dial), answered after 6 s)
 #   tools/dbg.sh loopback_call [answer|decline|remote|outgoing|selftest|during-sync] | loopback_handover   (test line only)
 #   tools/dbg.sh adb_pair <code> | adb_pair_clear | adb_shell "<cmd>"
 #   tools/dbg.sh net [data|hotspot|bt on|off] | airplane on|off | share on|off|loopback|noloopback|state
-#   tools/dbg.sh drop (close live sessions from the Android side)
+#   tools/dbg.sh drop (close live sessions from the Android side) | l2cap on|off|state (off: no L2CAP listener, clients link over GATT; on again by itself after 30 min)
 #   tools/dbg.sh inject_ms 20..200|off (uplink playback buffer cap for the next calls; default 40)
 #   tools/dbg.sh inject auto|intercept|telephony_tx|policy_mix|state (uplink injection method for the next calls)
 #   tools/dbg.sh mic_mute on|off|state (mute the A54's own mic during bridged calls; default off; prints the uplink check)
@@ -25,8 +27,11 @@ extra=""
 case "$cmd" in
   adb_pair) extra="--es code $1";;
   adb_shell) extra="--es sh '$1'";;
+  l2cap) extra="--es on ${1:-state}";;
   fake_incoming) [ "$1" = "ring-iphone" ] && { extra="--es allow iphone"; shift; }; [ -n "$1" ] && extra="$extra --es num $1";;
-  fake_outgoing) [ "$1" = "ring-iphone" ] && { extra="--es allow iphone"; shift; }; [ -n "$1" ] && extra="$extra --es tone $1";;
+  fake_outgoing) [ "$1" = "ring-iphone" ] && { extra="--es allow iphone"; shift; }
+    case "$1" in alerting|silent|none) ;; ?*) extra="$extra --es tone $1"; shift;; esac
+    case "$1" in alerting) extra="$extra --es progress alerting${2:+ --es ms $2}";; silent|none) extra="$extra --es progress $1";; esac;;
   fake_end) [ -n "$1" ] && extra="--es tone $1";;
   net) [ -n "$1" ] && extra="--es what $1 --es on ${2:-on}";;
   net_datasub) extra="--es sub $1";;

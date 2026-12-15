@@ -55,10 +55,10 @@ Package `app.tether.core`:
 | `P256` | Key generation, X9.63 encoding, ECDH, SHA-256, HKDF |
 | `CentralHandshake` | The client's side: `hello()`, `receive(ack)` → session + FIN, `verifyFinish` |
 | `PeripheralHandshake` | The phone's side: `receiveHello(record, isKnown, token)`, `receiveFinish` |
-| `SecureSession` | AES-256-GCM records with strict counters: `seal(channel, bytes)`, `open(record)` |
+| `SecureSession` | AES-256-GCM records with strict counters: `seal(channel, bytes)`, `open(record)`; `openLenient(record)` returns `Opened.Ok` (with how many records were `skipped`) or `Opened.Dropped(why)` for a record that arrives twice, damaged or after a lost one, instead of throwing (the Android phone uses it on L2CAP, §4) |
 | `Proto` | Constants: version, modes, channels `CH_CONTROL`, `CH_AUDIO`, `CH_FINISH` |
 | `Message`, `T` | The control envelope `{t, id, re, b}` (JSON) and every message type name (§5) |
-| `Sms`, `Contact`, `Phone`, `CallEntry`, `CallInfo` | Body types with `json()` |
+| `Sms`, `Contact`, `Phone`, `CallEntry`, `CallInfo` | Body types with `json()` (`CallInfo.alerting` after 1.3.4; the constructors without it stay) |
 | `ReportScrubber`, `ProblemReport` | Problem reports in the apps' shared format: the scrubber removes phone numbers, e-mail, names you pass, full Bluetooth / MAC addresses (last two bytes kept), IP addresses, IMEI-like runs and keys, and leaves timestamps, versions and figures alone; the builder writes the header and sections and keeps the newest log lines within about 1 MB |
 | `AudioFrame`, `G711` | The audio channel frame `codec ‖ seq ‖ payload`; µ-law |
 

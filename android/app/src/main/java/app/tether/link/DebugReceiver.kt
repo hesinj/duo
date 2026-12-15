@@ -2,6 +2,7 @@ package app.tether.link
 
 import app.tether.adb.AdbPairing
 import app.tether.adb.Adb
+import app.tether.audio.UplinkPreference
 import app.tether.core.Phone as PhoneEntry
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -20,6 +21,7 @@ import app.tether.core.RecordReader
 import app.tether.core.T
 import app.tether.telecom.CallRegistry
 import app.tether.telecom.CallTone
+import app.tether.telecom.FakeProgress
 import app.tether.telecom.TestConnectionService
 import org.json.JSONObject
 import app.tether.data.UssdCode
@@ -34,7 +36,8 @@ import java.util.concurrent.TimeUnit
  *
  *   adb shell am broadcast -n app.tether.android/app.tether.link.DebugReceiver -a app.tether.DEBUG --es cmd <cmd>
  *
- * cmd = state | pair_code | fake_incoming [--es num N] | fake_end | dryrun_on | dryrun_off |
+ * cmd = state | pair_code | fake_incoming [--es num N] | fake_outgoing [--es tone T] [--es progress P [--es ms N]] |
+ *       fake_end | dryrun_on | dryrun_off |
  *       loopback (full handshake + sync against an in-process fake iPhone) | probe | helper_cmd
  */
 class DebugReceiver : BroadcastReceiver() {
@@ -104,9 +107,17 @@ class DebugReceiver : BroadcastReceiver() {
             else {
                 // --es tone busy|congestion|ended: the call is not answered but ends after 4 s like a busy / failed number.
                 val tone = intent.getStringExtra("tone")?.takeIf { CallTone.fakeEnd(it) != null }
+                // --es progress alerting [--es ms N] | silent | none: the network's progress as a SIM call's precise
+                // call state gives it (`alerting` in call.state, the clients' ringback; FakeProgress).
+                val spec = intent.getStringExtra("progress")?.let { p -> intent.getStringExtra("ms")?.let { "$p:$it" } ?: p }
+                val progress = FakeProgress.of(spec)
                 TestConnectionService.nextOutgoingEnd = tone
+                TestConnectionService.nextOutgoingProgress = spec?.takeIf { progress != null }
                 TestConnectionService.dialOut(app, "+10000000009")
-                "dialing on the test line" + (tone?.let { ", ends in 4 s with tone $it" } ?: "")
+                "dialing on the test line" + (tone?.let { ", ends in 4 s with tone $it" } ?: "") + (progress?.let { p ->
+                    ", progress: " + (p.alertingMs?.let { "far end rings after $it ms" } ?: if (p.dialingMs != null) "never rings" else "none reported") +
+                        (if (tone == null) ", answered after ${p.answerMs} ms" else "")
+                } ?: "")
             }
         // --es tone busy|congestion|ended: ended by the "network" with that tone (clients play busy / congestion).
         "fake_end" -> { val tone = intent.getStringExtra("tone")
@@ -265,12 +276,12 @@ class DebugReceiver : BroadcastReceiver() {
             app.prefs.edit().apply { if (v == null) remove("inject_ms") else putInt("inject_ms", v.coerceIn(20, 200)) }.apply()
             "inject_ms=${app.prefs.getInt("inject_ms", 40)}"
         }
-        // inject auto|intercept|telephony_tx|policy_mix: the uplink injection method for the next calls (the self-test's choice).
+        // inject auto|intercept|telephony_tx|policy_mix: the preferred uplink method for the next call (as Settings ›
+        // Uplink method); auto also forgets the self-test's choice, as it always did.
         "inject" -> {
-            val m = intent.getStringExtra("m")
-            if (m == "auto") app.prefs.edit().remove("inject").apply()
-            else if (m in setOf("intercept", "telephony_tx", "policy_mix")) app.prefs.edit().putString("inject", m).apply()
-            "inject=${app.prefs.getString("inject", "auto")}"
+            val preference = app.hub.uplinkPreference
+            UplinkPreference.Method.fromWire(intent.getStringExtra("m"))?.let { if (it == UplinkPreference.Method.AUTO) preference.reset() else preference.select(it) }
+            "inject=${preference.preferred.wire}"
         }
         // mic_mute on|off|state: "mute this phone's mic during bridged calls" (on/off also forget the remembered check result).
         "mic_mute" -> {
@@ -301,6 +312,27 @@ class DebugReceiver : BroadcastReceiver() {
             (live + ("unlinked: " + (LinkService.running?.peripheral?.wakeUnlinked() ?: "no peripheral"))).joinToString("; ")
         }
         "drop" -> app.hub.conns.filter { it.isUp }.let { l -> l.forEach { it.close("dropped by test") }; "dropped ${l.size}" }
+        // l2cap on|off|state: off = no L2CAP listener (clients link over GATT), to compare transports on one phone. Off
+        // ends by itself after TestGuards.ONLY_MS (then the peripheral restarts with L2CAP), like `only`.
+        "l2cap" -> when (val on = intent.getStringExtra("on")) {
+            "on", "off" -> {
+                app.getSharedPreferences("debug", android.content.Context.MODE_PRIVATE).edit()
+                    .putLong(BlePeripheral.NO_L2CAP_AT, if (on == "off") System.currentTimeMillis() else 0L).commit()
+                LinkService.running?.restartBle()
+                val l = app.hub.conns.filter { it.isUp }; l.forEach { it.close("transport switched by test") }
+                if (on == "off") android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                    // Still without a listener once the switch ran out (and not turned on by hand meanwhile): open one.
+                    val p = LinkService.running?.peripheral
+                    if (!BlePeripheral.noL2cap(app) && p != null && p.running && p.psm == 0 && android.os.Build.VERSION.SDK_INT >= 29) {
+                        LinkLog.add("debug: l2cap off ran out after ${TestGuards.ONLY_MS / 60_000} min; L2CAP back on")
+                        LinkService.running?.restartBle()
+                    }
+                }, TestGuards.ONLY_MS + 1_000)
+                LinkLog.add("debug: l2cap $on")
+                "l2cap $on${if (on == "off") " for ${TestGuards.ONLY_MS / 60_000} min" else ""}, dropped ${l.size}"
+            }
+            else -> "l2cap ${if (BlePeripheral.noL2cap(app)) "off" else "on"}"
+        }
         "loopback_call" -> loopbackCall(app, intent.getStringExtra("sync") == "full", intent.getStringExtra("mode") ?: "answer")
         "loopback_handover" -> loopbackHandover(app)
         "adb_pair" -> {

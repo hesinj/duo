@@ -177,7 +177,14 @@ final class AppModel {
     func injectDemo(sms: [Sms], contacts: [Contact], recents: [CallEntry], status: StatusBody, lists: BlockLists? = nil) {
         data.sms = sms; data.contacts = contacts; data.recents = recents; data.lastStatus = status; data.lists = lists
         rebuildIndex()
-        if AppModel.demoLinked { linkState = .connected(transport: "l2cap") }
+        if AppModel.demoLinked {
+            if ProcessInfo.processInfo.arguments.contains("-TetherDemoSearching") {
+                data.lastStatus = nil
+                linkState = .searching
+            } else {
+                linkState = .connected(transport: "l2cap")
+            }
+        }
     }
     #endif
 
@@ -378,11 +385,15 @@ final class AppModel {
         persist()
     }
 
-    func preferredSim(for address: String) -> Int? {
-        data.threadSim[PhoneNumber.matchKey(address)] ?? status?.defaultSub
-    }
+    /// The SIM picked with the SIM button in this conversation: its texts take it until the other side writes on
+    /// another SIM, and calls to the number with SIM for calls on Phone's default take it as before (see TextSim).
     func setPreferredSim(_ sub: Int?, for address: String) {
-        data.threadSim[PhoneNumber.matchKey(address)] = sub
+        let key = PhoneNumber.matchKey(address)
+        guard !key.isEmpty else { return }
+        data.threadSim[key] = sub
+        var texts = data.textSim ?? [:]
+        texts[key] = sub
+        data.textSim = texts
         persist()
     }
 
@@ -815,7 +826,8 @@ final class AppModel {
             case MsgType.smsBatch:
                 let b = try Control.body(SmsBatch.self, from: payload)
                 let recent = Int64(Date().addingTimeInterval(-6 * 3600).timeIntervalSince1970 * 1000)
-                merge(sms: b.items, notify: incrementalSync && b.items.contains { $0.incoming && !$0.read && $0.date > recent })
+                merge(sms: b.items, notify: incrementalSync && b.items.contains { $0.incoming && !$0.read && $0.date > recent },
+                      remember: incrementalSync)
                 if !b.more {
                     syncing = false; lastSync = Date()
                     data.smsSyncedUpTo = data.sms.map(\.id).filter { $0 > 0 }.max()
@@ -876,7 +888,7 @@ final class AppModel {
                 if (data.sms.count, data.recents.count) != before { persist() }
             case MsgType.smsNew:
                 let b = try Control.body(SmsNew.self, from: payload)
-                merge(sms: [b.item], notify: b.item.incoming)
+                merge(sms: [b.item], notify: b.item.incoming, remember: true)
             case MsgType.smsResult:
                 let r = try Control.body(SmsResult.self, from: payload)
                 if let re = h.re, let p = pendingSms[re] {
@@ -1005,7 +1017,10 @@ final class AppModel {
     /// id → position in `data.sms`, so a sync page is merged in O(page) rather than O(all messages).
     @PerceptionIgnored private var smsIndex: [Int64: Int] = [:]
 
-    private func merge(sms: [Sms], notify: Bool) {
+    /// `remember`: a text from the other side makes the SIM it came in on that conversation's SIM, so the reply goes
+    /// out on it (a live text, or one that arrived while the link was down; not a first sync's history, whose
+    /// conversations take it from their newest text when asked, TextSim.lastIncoming).
+    private func merge(sms: [Sms], notify: Bool, remember: Bool = false) {
         guard !sms.isEmpty else { return }
         var arr = data.sms
         if smsIndex.count != arr.count { smsIndex = Dictionary(arr.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { a, _ in a }) }
@@ -1030,6 +1045,15 @@ final class AppModel {
         }
         data.sms = arr
         if smsIndex.isEmpty { smsIndex = Dictionary(arr.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { a, _ in a }) }
+        if remember {
+            // Texts only (textSim): a call keeps the SIM picked in the conversation (threadSim), as SIM for calls says.
+            var texts = data.textSim ?? [:]
+            for m in fresh.sorted(by: { $0.date < $1.date }) where m.incoming {
+                let key = PhoneNumber.matchKey(m.addr)
+                if let s = m.sub, s >= 0, !key.isEmpty { texts[key] = s }
+            }
+            data.textSim = texts
+        }
         persist()
         if notify {
             // Only texts that are still unread and recent: a reconnect must not replay old or already-read ones.

@@ -17,6 +17,7 @@ import app.tether.audio.HelperBridge
 import app.tether.audio.OpusCodec
 import app.tether.audio.Spacing
 import app.tether.audio.PcmuCodec
+import app.tether.audio.UplinkPreference
 import app.tether.audio.VoiceCodec
 import app.tether.core.AudioFrame
 import app.tether.core.CallInfo
@@ -72,6 +73,7 @@ class Hub(private val app: TetherApp) : ConnectionListener {
     /** The client call audio goes to, else any connected client (UI / notification). */
     val conn: Connection? get() = audio.target ?: targets().firstOrNull()
     val helper = HelperBridge(app)
+    internal val uplinkPreference = UplinkPreference(app.prefs)
     /** "Share VPN" proxy on the tethering interfaces (see ShareProxy). */
     val share = ShareProxy(app).apply { sharing = app.prefs.getBoolean("share_vpn", false) }
     /** Carrier codes, "find my phone" and the ringer (iPhone Link tab › Phone). */
@@ -173,6 +175,8 @@ class Hub(private val app: TetherApp) : ConnectionListener {
         helper.onMic = { audio.onHelperMic(it) }
         helper.onPath = { audio.onHelperPath(it) }
         helper.onDiag = { audio.onHelperDiag(it) }
+        // The network's progress of a SIM call (precise call state): `alerting` in its state, for the clients' ringback.
+        helper.onPrecise = { CallRegistry.precise(it) }
         // Airplane mode switched on from a client before a restart: keep the fail-safe running.
         if (app.prefs.getBoolean("airplane_by_tether", false)) bg { airplaneFailSafe(true) }
         // Call events go out from the Telecom callback itself, ahead of anything queued (ring latency).
@@ -948,6 +952,32 @@ class Hub(private val app: TetherApp) : ConnectionListener {
         refresh()
     }
 
+    /** Links with a call-state resend after a lost record still to come ([onRecordsLost]): one at a time per link. */
+    private val lostRecordResends = ConcurrentHashMap.newKeySet<Connection>()
+    /** How long after a lost record the call states go out the second time. */
+    @Volatile internal var lostRecordResendMs = 3_000L
+
+    /**
+     * A record from this client was dropped or never arrived (protocol §4): it may have held a call command. Its calls'
+     * states go to it again now and once more [lostRecordResendMs] later (losses in between share that one), so a
+     * client that hung up or answered sees the call unchanged and asks again (HangUpGuard, AnswerGuard). Nothing is
+     * sent while there are no calls; nothing else is re-sent.
+     */
+    override fun onRecordsLost(c: Connection) {
+        if (!lostRecordResends.add(c)) return
+        bg { resendCalls(c) }
+        work.schedule({
+            lostRecordResends.remove(c)
+            runCatching { resendCalls(c) }.onFailure { Log.e(TAG, "call resend failed", it) }
+        }, lostRecordResendMs, TimeUnit.MILLISECONDS)
+    }
+
+    private fun resendCalls(c: Connection) {
+        if (!c.isUp) return
+        for (info in CallRegistry.list()) if (info.state != "ended" && c in callTargets(info.cid))
+            c.sendUrgent(Message(T.CALL_STATE, callJson(info, c)))
+    }
+
     /** Re-sends every call's state (after call audio moved between clients). */
     private fun broadcastCalls() {
         for (info in CallRegistry.list()) for (c in callTargets(info.cid)) c.sendUrgent(Message(T.CALL_STATE, callJson(info, c)))
@@ -973,12 +1003,12 @@ class Hub(private val app: TetherApp) : ConnectionListener {
                     val chosen = r.optString("chosen").takeIf { it.isNotEmpty() }
                     // The redirect modes' answers (MicPath), remembered for this phone model like the in-call check's.
                     if (!audio.onlyTestLine()) MicPath.memoryOf(r.optJSONObject("redirect")).forEach { (mode, v) -> audio.rememberRedirect(mode, v, "self-test") }
-                    chosen?.let { app.prefs.edit().putString("inject", it).apply() }
+                    uplinkPreference.rememberSelfTest(chosen)
                     val rows = JSONArray().put(path)
                     r.optJSONArray("methods")?.let { a -> for (i in 0 until a.length()) rows.put(a.get(i)) }
                     // The tone reached the uplink without any local mute: does it with the phone's mic muted too? (Not where
                     // every mic mute this phone has also mutes the injected voice: VOICE_UPLINK may still show it there.)
-                    if (chosen != null && LocalMutes.canMute(CallAudio.silence, chosen)) muteRow(chosen, r.optBoolean("micByTelecom"))?.let { rows.put(it) }
+                    if (chosen != null && LocalMutes.canMute(CallAudio.silence, chosen, helper.codecMic)) muteRow(chosen, r.optBoolean("micByTelecom"))?.let { rows.put(it) }
                     r.put("methods", rows)
                     // A capture method heard the call: this firmware gives call audio after all.
                     val heard = (0 until rows.length()).any { i -> rows.optJSONObject(i)?.let { it.optString("name").startsWith("capture:") && it.optBoolean("ok") } == true }
@@ -1110,6 +1140,7 @@ class Hub(private val app: TetherApp) : ConnectionListener {
                 LinkLog.add("call audio: $text")
                 if (!testLine) h?.let { CallAudioReport.silentIphone(it) }?.let { LinkLog.add(it) }
                 if (!testLine) h?.let { CallAudioReport.silentFarEnd(it, downFrames) }?.let { LinkLog.add(it) }
+                if (!testLine) h?.let { uplinkPreference.learnFromCall(it) }
                 if (c != null && c.isUp && c.transport.label != "memory")
                     c.sendUrgent(Message(T.AUDIO_STATS, JSONObject().put("summary", text).apply { h?.let { put("helper", it) } }))
             }, "audio-stats").apply { isDaemon = true }.start()
@@ -1127,7 +1158,7 @@ class Hub(private val app: TetherApp) : ConnectionListener {
             (h.optJSONObject("mic")?.takeIf { it.has("mode") }?.let { m -> "${m.optString("mode")} ${m.optString("state")}" + (m.optString("verdict").takeIf { it.isNotEmpty() }?.let { " ($it)" } ?: "") +
                 (if (m.optString("state") != "on" && m.optString("state") != "waiting") (if (h.optJSONObject("uplink")?.optBoolean("micMuted") == true) ", then muted by the vendor key" else ", then open") else "") }
                 ?: h.optJSONObject("uplink")?.let { if (it.optBoolean("micMuted")) "muted" + (if (it.optBoolean("kept")) " (kept: vendor key trusted)" else "") else if (it.optBoolean("unmuted")) "unmuted by the check" else "not muted" } ?: "–")) +
-            CallAudioReport.injectSummary(h)
+            CallAudioReport.injectSummary(h) + CallAudioReport.echoSummary(h)
 
         // ---------------------------------------------------------- the phone's own microphone (issue #2)
 
@@ -1293,14 +1324,14 @@ class Hub(private val app: TetherApp) : ConnectionListener {
             val capture = info?.optString("capture")?.takeIf { it.isNotEmpty() && it != "null" }
             return JSONObject().put("name", "call-audio").put("ok", running && inject != null).put("note",
                 if (!running || info == null) "this call's audio was not bridged" else
-                    "inject=${inject ?: "NONE"} capture=${capture ?: "NONE"}; ${CallAudioReport.micLine(helper.lastUplink, micSetting, memory(), helper.lastMic, LocalMutes.canMute(CallAudio.silence, inject))}; " +
+                    "inject=${inject ?: "NONE"} capture=${capture ?: "NONE"}; ${CallAudioReport.micLine(helper.lastUplink, micSetting, memory(), helper.lastMic, LocalMutes.canMute(CallAudio.silence, inject, helper.codecMic))}; " +
                         "the tests below run with the phone's mic unmuted and the call in its own mode, except the mic rows")
         }
 
         /** The helper's start INFO for a call: one link-log line saying whether the uplink injection opened. */
         fun onHelperInfo(o: JSONObject) {
             infoAt = SystemClock.elapsedRealtime()
-            if (running) LinkLog.add(CallAudioReport.pathLine(o, micSetting, memory(), LocalMutes.canMute(CallAudio.silence, o.optString("inject"))))
+            if (running) LinkLog.add(CallAudioReport.pathLine(o, micSetting, memory(), LocalMutes.canMute(CallAudio.silence, o.optString("inject"), helper.codecMic)))
             if (running) { injectOpen = UplinkNotice.injectOpen(o); tellUplink() }
         }
 
@@ -1578,7 +1609,7 @@ class Hub(private val app: TetherApp) : ConnectionListener {
                 }
             }
             quietLocalEarpiece(true) // before the helper starts, so the saved level is the user's
-            startHelper(k.rate, app.prefs.getString("inject", "auto") ?: "auto")
+            startHelper(k.rate, uplinkPreference.preferred.wire)
             c.sendUrgent(startMessage(k))
             muteLocalMic(true)
             LinkService.running?.peripheral?.tune(c.transport.address, high = true)
@@ -1672,8 +1703,9 @@ class Hub(private val app: TetherApp) : ConnectionListener {
 
         /**
          * Android's mic mute (Telecom) for a bridged call, only where the helper's plan says so: the user turned the
-         * phone's mic mute on, the vendor has no key of its own, and the uplink check has not undone it. On several HALs
-         * this mute also silences the injected uplink (issue #2), so it is never on by default. The iPhone's mute button
+         * phone's mic mute on, the vendor has no key of its own, and the uplink check has not undone it; by default only on
+         * Samsung's Qualcomm phones while the voice goes in as in-call music (LocalMutes.autoTelecom). On several HALs
+         * this mute also silences the injected uplink (issue #2), so it is not on by default elsewhere. The iPhone's mute button
          * is separate (it silences the injected uplink).
          */
         private fun muteLocalMic(on: Boolean) {
