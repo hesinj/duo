@@ -63,7 +63,8 @@ public struct BankTxn: Equatable, Sendable {
 public enum BankSms {
     private static let debitWords = ["برداشت", "خرید", "انتقال از", "پرداخت", "کسر"]
     private static let creditWords = ["واریز", "انتقال به", "سود", "برگشت", "افزایش"]
-    private static let number = "[0-9][0-9,]{2,}"
+    /// An amount: at least 3 characters, not part of a card or account number (followed by -, * or more digits).
+    private static let number = "[0-9][0-9,]{2,}(?![0-9,*-])"
 
     private static func firstMatch(_ pattern: String, in s: String, group: Int = 1) -> String? {
         guard let re = try? NSRegularExpression(pattern: pattern),
@@ -84,10 +85,12 @@ public enum BankSms {
         // The amount: after a transaction word, else a signed number ("+500,000", "250,000-").
         var amount: Int64?
         var credit: Bool?
-        if let a = firstMatch("(?:برداشت|واریز|مبلغ|خرید|انتقال|پرداخت|کسر|سود)[^0-9\\n]{0,20}(\(number))", in: s) {
+        // "مبلغ" (amount) first: the other words may be followed by a card or account number.
+        if let a = firstMatch("مبلغ[^0-9\\n]{0,20}(\(number))", in: s)
+            ?? firstMatch("(?:برداشت|واریز|خرید|انتقال|پرداخت|کسر|سود)[^0-9\\n]{0,20}(\(number))", in: s) {
             amount = DuoText.amount(a)
         }
-        if let signed = firstMatch("(?:^|[^0-9,*])([+-]\\s?\(number)|\(number)\\s?[+-](?![0-9*]))", in: s) {
+        if let signed = firstMatch("(?:^|[^0-9,*])([+-]\\s?\(number)|[0-9][0-9,]{2,}\\s?[+-](?![0-9*]))", in: s) {
             if amount == nil { amount = DuoText.amount(signed) }
             if signed.contains("+") { credit = true } else if signed.contains("-") { credit = false }
         }

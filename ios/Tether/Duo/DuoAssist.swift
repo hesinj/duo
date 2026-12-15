@@ -43,8 +43,12 @@ extension AppModel {
     /// The Android phone's auto-reply, nil when its Duo does not have it (or this link did not agree it).
     var duoAutoReply: DuoAssistExtension.AutoReply? {
         guard let a = assistStatus?["autoreply"] else { return nil }
-        return .init(on: a["on"]?.bool ?? false, text: a["text"]?.string ?? "", calls: a["calls"]?.bool ?? true,
-                     sms: a["sms"]?.bool ?? true, contactsOnly: a["contactsOnly"]?.bool ?? false)
+        let on: Bool = a["on"]?.bool ?? false
+        let text: String = a["text"]?.string ?? ""
+        let calls: Bool = a["calls"]?.bool ?? true
+        let sms: Bool = a["sms"]?.bool ?? true
+        let contactsOnly: Bool = a["contactsOnly"]?.bool ?? false
+        return DuoAssistExtension.AutoReply(on: on, text: text, calls: calls, sms: sms, contactsOnly: contactsOnly)
     }
 
     /// Match keys of the reported and suspected nuisance callers.
