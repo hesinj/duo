@@ -53,7 +53,7 @@ object SpamCalls {
     const val THRESHOLD = 3
 
     /** Advertising and service senders (1000…, 2000…, 3000…, 5000…, 9810…, 9820…, 9830…): not people. [d]: digits only. */
-    fun isServiceNumber(d: String): Boolean = Regex("^(\\+?98)?(1000|2000|3000|5000|9810|9820|9830)\\d*$").matches(d)
+    fun isServiceNumber(d: String): Boolean = Regex("^(98)?(1000|2000|3000|5000|9810|9820|9830)\\d{2,8}$").matches(d)
 
     /** Suspected when unknown and missed or declined at least [THRESHOLD] times in the last week. */
     fun suspected(times: List<Long>, now: Long): Boolean = times.count { now - it in 0..WINDOW_MS } >= THRESHOLD

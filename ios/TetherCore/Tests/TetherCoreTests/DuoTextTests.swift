@@ -16,6 +16,7 @@ final class DuoTextTests: XCTestCase {
         XCTAssertTrue(DuoPromo.isServiceNumber("50002060"))
         XCTAssertFalse(DuoPromo.isServiceNumber("+989121234567"))
         XCTAssertFalse(DuoPromo.isServiceNumber("8282"))
+        XCTAssertFalse(DuoPromo.isServiceNumber("+10000000003"), "a number abroad is a person")
         XCTAssertFalse(DuoPromo.isServiceNumber("Digikala"))
         XCTAssertTrue(DuoPromo.isPromotion(address: "300012345", lastBody: "تخفیف ویژه یلدا ۵۰٪"))
         XCTAssertFalse(DuoPromo.isPromotion(address: "300012345", lastBody: "کد تایید شما: ۱۲۳۴۵"))

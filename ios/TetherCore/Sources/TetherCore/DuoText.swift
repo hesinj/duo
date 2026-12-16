@@ -30,9 +30,11 @@ public enum DuoText {
 public enum DuoPromo {
     public static func isServiceNumber(_ address: String) -> Bool {
         guard !address.contains(where: { $0.isLetter }) else { return false }
+        // A "+" with another country code is a person abroad, never an Iranian advertising line.
+        if address.hasPrefix("+") && !address.hasPrefix("+98") { return false }
         var d = DuoText.digits(address)
         if d.hasPrefix("98") && d.count > 9 { d.removeFirst(2) }
-        return ["1000", "2000", "3000", "5000", "9810", "9820", "9830"].contains { d.hasPrefix($0) } && d.count >= 6
+        return ["1000", "2000", "3000", "5000", "9810", "9820", "9830"].contains { d.hasPrefix($0) } && (6...12).contains(d.count)
     }
 
     /// One-time codes and dynamic passwords: never sorted away.
