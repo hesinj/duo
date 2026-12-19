@@ -17,7 +17,7 @@ final class DuoAssistExtension: TetherExtension {
     static let ID = "x.com.hesamnejati.duo"
     let id = DuoAssistExtension.ID
     var types: Set<String> { [id + ".autoreply", id + ".spam", id + ".clip"] }
-    private weak var model: AppModel?
+    weak var model: AppModel?
 
     init(model: AppModel) { self.model = model }
 

@@ -98,7 +98,7 @@ enum DuoTemplates {
         get { UserDefaults.standard.stringArray(forKey: key) ?? defaults }
         set {
             UserDefaults.standard.set(newValue, forKey: key)
-            DuoWatchLink.shared.changed()
+            Task { @MainActor in DuoWatchLink.shared.changed() }
         }
     }
 }
