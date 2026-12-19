@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 1.6.0 — 2026-12-19
+
+Duo 1.6.0, by Hesam Nejati.
+
+- **This iPhone's contacts** (Contacts › the iPhone button, off by default): read live, never copied. They name numbers
+  in Messages, Recents and calls, appear in the Contacts list after the Android phone's, and feed the group text.
+- **Keypad**: contacts of both phones whose number holds the digits typed so far; a number called before keeps its SIM.
+- **Send later**: hold Send, pick a time; the Android phone sends it then. List and delete under Link › Duo tools.
+- **Message templates**: your own ready-made messages next to the text field; the Apple Watch offers the same ones.
+- **USSD codes**: your own list of carrier and bank codes, run on the Android phone with a tap.
+- **This week**: calls, texts, minutes talking, missed calls, a bar for every day and who you were most in touch with.
+- **Export a conversation** as text (conversation menu).
+- **Focus filter** (pinned conversations only) and Shortcuts to silence the Android phone or make it ring.
+- **Missed-call reminder** an hour later, cancelled when you call back (off by default).
+- **Send clipboard** from the iPhone to the Android phone's clipboard.
+
 ## 1.5.0 — 2026-12-15
 
 Duo 1.5.0, by Hesam Nejati. Includes everything from Tether 1.3.5 to 1.3.8 (listed below under those versions):

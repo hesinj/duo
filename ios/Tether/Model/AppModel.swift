@@ -409,9 +409,19 @@ final class AppModel {
                 if let photo = c.photo { p[k] = photo }
             }
         }
+        // Duo: this iPhone's own contacts name the numbers the Android phone does not know.
+        for c in DuoPhoneBook.shared.contacts {
+            for ph in c.phones {
+                let k = PhoneNumber.matchKey(ph.n)
+                if !k.isEmpty && n[k] == nil { n[k] = c.name }
+            }
+        }
         nameIndex = n
         photoIndex = p
     }
+
+    /// Duo: names change when the iPhone's contacts are read or switched off.
+    func duoReindex() { rebuildIndex() }
 
     /// Every control message this app sends goes out here (the call controller's too); returns the request id.
     @discardableResult
@@ -547,6 +557,8 @@ final class AppModel {
     }
 
     func dial(_ number: String, sub: Int?) {
+        DuoSimMemory.remember(number, sub: sub)   // Duo: this number's SIM next time
+        DuoAlerts.cancelReminder(number)
         calls.startOutgoing(number: number, sub: sub)
     }
 
@@ -943,7 +955,9 @@ final class AppModel {
                 let fresh = Int64(Date().addingTimeInterval(-600).timeIntervalSince1970 * 1000)
                 for c in b.items where (c.type == 3) && c.id > known && c.date > fresh && !isBlocked(c.num) && !data.recents.isEmpty && !firstCallSync {
                     Notifications.shared.showMissedCall(c, from: c.name ?? displayName(c.num), sim: simName(c.sub))
+                    DuoAlerts.remind(c, name: c.name ?? displayName(c.num))   // Duo
                 }
+                for c in b.items where c.type == 2 { DuoAlerts.cancelReminder(c.num) }   // Duo: called back
                 var byId = Dictionary(uniqueKeysWithValues: data.recents.map { ($0.id, $0) })
                 for c in b.items { byId[c.id] = c }
                 data.recents = byId.values.sorted { $0.date > $1.date }
@@ -992,6 +1006,8 @@ final class AppModel {
                 let f = try Control.body(PhoneFinding.self, from: payload)
                 finding = f.on
                 if let e = f.err { phoneToolError = e }
+            case MsgType.smsScheduled:
+                DuoSchedule.shared.received(try Control.body(SmsScheduled.self, from: payload))
             case MsgType.ringerResult:
                 let r = try Control.body(RingerResult.self, from: payload)
                 if let m = r.mode, var st = data.lastStatus { st.ringer = m; data.lastStatus = st }

@@ -25,7 +25,7 @@ struct CallNumberIntent: AppIntent {
 }
 
 /// Duo: waits a few seconds for the link (a Shortcut may start the app in the background).
-@MainActor private func duoLinked() async -> Bool {
+@MainActor func duoLinked() async -> Bool {
     for _ in 0..<16 {
         if AppModel.shared.linkState.isConnected { return true }
         try? await Task.sleep(for: .milliseconds(500))
@@ -85,5 +85,11 @@ struct TetherShortcuts: AppShortcutsProvider {
         AppShortcut(intent: FindPhoneIntent(),
                     phrases: ["Ring my Android phone with \(.applicationName)", "Find my phone with \(.applicationName)"],
                     shortTitle: "Ring My Android Phone", systemImageName: "bell.and.waves.left.and.right")
+        AppShortcut(intent: SetRingerIntent(mode: .silent),
+                    phrases: ["Silence my Android phone with \(.applicationName)"],
+                    shortTitle: "Silence Android Phone", systemImageName: "bell.slash")
+        AppShortcut(intent: SetRingerIntent(mode: .normal),
+                    phrases: ["Make my Android phone ring with \(.applicationName)"],
+                    shortTitle: "Android Phone Rings", systemImageName: "bell")
     }
 }

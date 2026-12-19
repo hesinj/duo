@@ -68,7 +68,7 @@ final class WatchModel: NSObject, ObservableObject, WCSessionDelegate {
 
 // MARK: - Screens
 
-private let quickReplies: [String] = ["OK", "I'll call you back.", "On my way.", "I'm driving.", "Thanks!"]
+private let quickReplies: [String] = ["OK", "I'll call you back.", "On my way.", "I'm driving.", "Thanks!"].map { NSLocalizedString($0, comment: "quick reply") }
 
 struct ChatsView: View {
     @EnvironmentObject var model: WatchModel
@@ -102,6 +102,8 @@ struct ChatView: View {
     let chat: WatchSnapshot.Chat
     @State private var typed = ""
     @State private var sent = false
+    /// The owner's templates from the iPhone, else the built-in ones.
+    private var snapshotQuick: [String] { model.snapshot?.quick?.isEmpty == false ? model.snapshot!.quick! : quickReplies }
 
     var body: some View {
         ScrollView {
@@ -119,8 +121,8 @@ struct ChatView: View {
                     Label("Sent", systemImage: "checkmark.circle.fill").font(.footnote).foregroundStyle(.green)
                 }
                 TextField("Reply", text: $typed).onSubmit { send(typed) }
-                ForEach(quickReplies, id: \.self) { k in
-                    Button { send(NSLocalizedString(k, comment: "quick reply")) } label: { Text(LocalizedStringKey(k)).font(.footnote) }
+                ForEach(snapshotQuick, id: \.self) { k in
+                    Button { send(k) } label: { Text(k).font(.footnote) }
                 }
             }
         }

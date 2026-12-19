@@ -14,7 +14,7 @@ struct ContactsView: View {
         NavigationStack {
             List {
                 // Favourites first, as in the Phone app (the Android phone's starred contacts).
-                if search.isEmpty && !model.favourites.isEmpty {
+                if search.isEmpty && !model.favourites.isEmpty {   // Duo: all = Android + iPhone contacts
                     Section("Favourites") {
                         ForEach(model.favourites) { c in FavouriteRow(contact: c) }
                     }
@@ -37,7 +37,7 @@ struct ContactsView: View {
             .listStyle(.plain)
             .accessibilityIdentifier("contacts.list")
             .overlay {
-                if model.data.contacts.isEmpty { EmptyStateView("No contacts", systemImage: "person.crop.circle") }
+                if all.isEmpty { EmptyStateView("No contacts", systemImage: "person.crop.circle") }
             }
             .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search contacts"))
             .scrollDismissesKeyboard(.immediately)
@@ -52,6 +52,14 @@ struct ContactsView: View {
                     .disabled(!model.linkState.isConnected)
                     .accessibilityIdentifier("contacts.add")
                 }
+                ToolbarItem(placement: .navigationBarLeading) {
+                    // Duo: read this iPhone's own contacts too.
+                    Button { DuoPhoneBook.shared.setEnabled(!DuoPhoneBook.shared.enabled) } label: {
+                        Image(systemName: DuoPhoneBook.shared.enabled ? "iphone.circle.fill" : "iphone.circle")
+                            .accessibilityLabel(Text("Show this iPhone's contacts"))
+                    }
+                    .accessibilityIdentifier("contacts.iphone")
+                }
             }
             .sheet(isPresented: $adding) { AddContactView().environment(\.appModel, AppModel.shared).environment(\.router, Router.shared) }
             .sheet(isPresented: $importing) { ContactImportView().environment(\.appModel, AppModel.shared).environment(\.router, Router.shared) }
@@ -61,9 +69,11 @@ struct ContactsView: View {
         }
     }
 
+    private var all: [Contact] { DuoPhoneBook.shared.merged(with: model.data.contacts) }
+
     private var filtered: [Contact] {
-        guard !search.isEmpty else { return model.data.contacts }
-        return model.data.contacts.filter { c in
+        guard !search.isEmpty else { return all }
+        return all.filter { c in
             SearchText.matches(search, names: [c.name] + c.emails, numbers: c.phones.map(\.n))
         }
     }
@@ -176,11 +186,11 @@ struct ContactDetailView: View {
                     Image(systemName: contact.starred ? "star.fill" : "star").foregroundStyle(contact.starred ? .yellow : .accentColor)
                 }
                 .accessibilityLabel(Text(contact.starred ? "Remove from Favourites" : "Add to Favourites"))
-                .disabled(!model.linkState.isConnected)
+                .disabled(!model.linkState.isConnected || contact.id < 0)
                 .accessibilityIdentifier("contact.star")
             }
             ToolbarItem(placement: .navigationBarTrailing) {
-                Button("Edit") { editing = true }.disabled(!model.linkState.isConnected)
+                Button("Edit") { editing = true }.disabled(!model.linkState.isConnected || contact.id < 0)
                     .accessibilityIdentifier("contact.edit")
             }
         }

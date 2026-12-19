@@ -32,6 +32,7 @@ struct WatchSnapshot: Codable, Equatable {
     var canFind: Bool
     var finding: Bool
     var updated: Date
+    var quick: [String]? = nil   // the owner's message templates
 
     static let key = "duo.watch"
 

@@ -59,7 +59,7 @@ final class DuoWatchLink: NSObject, WCSessionDelegate {
                              linked: m.linkState.isConnected,
                              sims: (st?.sims ?? []).map { .init(name: $0.name, balance: DuoBalance.text(sub: $0.sub)) },
                              chats: Array(chats), recents: Array(recents), canFind: st?.tools?.find == true,
-                             finding: m.finding, updated: Date())
+                             finding: m.finding, updated: Date(), quick: Array(DuoTemplates.list.prefix(8)))
     }
 
     private func handle(address: String?, text: String?, find: Bool?) {

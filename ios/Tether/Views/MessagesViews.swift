@@ -92,6 +92,7 @@ struct MessagesView: View {
         Button { withAnimation { DuoInbox.shared.setPromotion(c, !promo) } } label: {
             Label(promo ? "Not a Promotion" : "Move to Promotions", systemImage: promo ? "tray" : "megaphone")
         }
+        ShareLink(item: DuoExport.text(for: c)) { Label("Export conversation", systemImage: "square.and.arrow.up") }
         muteButton(c)
         if model.isBlocked(c.address) {
             Button { model.setBlocked(c.address, false) } label: { Label("Unblock", systemImage: "hand.raised.slash") }
@@ -1070,6 +1071,8 @@ struct ThreadComposer: View {
     var focused: FocusState<Bool>.Binding
     @Binding var sub: Int?
     @State private var text = ""
+    @State private var later = false
+    @State private var editingTemplates = false
 
     private var canSend: Bool {
         !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && model.linkState.isConnected && !address.isEmpty
@@ -1081,6 +1084,13 @@ struct ThreadComposer: View {
         HStack(alignment: .bottom, spacing: 8) {
             SimPicker(sub: $sub)
                 .padding(.bottom, 3)
+            // Duo: the owner's ready-made messages.
+            Menu {
+                ForEach(DuoTemplates.list, id: \.self) { t in Button(t) { text = t } }
+                Divider()
+                Button { editingTemplates = true } label: { Label("Edit messages…", systemImage: "pencil") }
+            } label: { Image(systemName: "text.quote").font(.system(size: 20)).padding(.bottom, 6) }
+                .accessibilityLabel(Text("Message templates"))
             HStack(alignment: .bottom, spacing: 4) {
                 TextField("Text Message · SMS", text: $text, axis: .vertical)
                     .lineLimit(1...6)
@@ -1096,6 +1106,11 @@ struct ThreadComposer: View {
                         .foregroundStyle(.white, canSend ? Color.green : Color(.systemGray3))
                 }
                 .disabled(!canSend)
+                .contextMenu {
+                    if DuoSchedule.shared.available {
+                        Button { later = true } label: { Label("Send later…", systemImage: "clock") }
+                    }
+                }
                 .padding(.trailing, 3).padding(.bottom, 3)
                 .accessibilityLabel(Text("Send"))
                 .accessibilityIdentifier("thread.send")
@@ -1106,5 +1121,9 @@ struct ThreadComposer: View {
         .background(.bar)
         .onAppear { text = model.draft(for: address) }
         .onDisappear { model.setDraft(text, for: address) }
+        .sheet(isPresented: $later) {
+            DuoSendLaterSheet(address: address, text: text, sub: sub) { text = ""; model.setDraft("", for: address) }
+        }
+        .sheet(isPresented: $editingTemplates) { NavigationStack { DuoTemplatesView() } }
     }
 }

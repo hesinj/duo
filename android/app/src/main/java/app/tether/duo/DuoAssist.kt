@@ -1,6 +1,10 @@
 package app.tether.duo
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.provider.CallLog
 import android.util.Log
 import app.tether.TetherApp
@@ -169,11 +173,12 @@ class DuoAssist(private val app: TetherApp) {
  * | type | direction | body |
  * | `x.com.hesamnejati.duo.autoreply` with id | client → phone | {on?, text?, calls?, sms?, contactsOnly?}; answered with the settings |
  * | `x.com.hesamnejati.duo.spam` with id | client → phone | {num, spam}; answered {ok} |
+ * | `x.com.hesamnejati.duo.clip` with id | client → phone | {text}; put on the phone's clipboard, answered {ok} |
  * Status: {autoreply:{on, text, calls, sms, contactsOnly}, spam:[number keys]}.
  */
 class DuoAssistExtension(private val app: TetherApp) : TetherExtension {
     override val id = ID
-    override val types = setOf(AUTOREPLY, SPAM)
+    override val types = setOf(AUTOREPLY, SPAM, CLIP)
     private var host: ExtensionHost? = null
 
     override fun start(host: ExtensionHost) {
@@ -194,6 +199,19 @@ class DuoAssistExtension(private val app: TetherApp) : TetherExtension {
                 if (next != cur) app.duoAssist.autoReply = next
                 message.id?.let { session.reply(message, settingsJson(next)) }
             }
+            CLIP -> {
+                val text = clipText(b)
+                if (text != null) {
+                    // The clipboard belongs to the main thread; writing it from the background is allowed on every Android.
+                    Handler(Looper.getMainLooper()).post {
+                        runCatching {
+                            (app.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
+                                .setPrimaryClip(ClipData.newPlainText("Duo", text))
+                        }
+                    }
+                }
+                message.id?.let { session.reply(message, JSONObject().put("ok", text != null)) }
+            }
             SPAM -> {
                 val num = b.optString("num")
                 if (num.isNotBlank()) app.duoAssist.report(num, b.optBoolean("spam", true))
@@ -209,6 +227,11 @@ class DuoAssistExtension(private val app: TetherApp) : TetherExtension {
         const val ID = "x.com.hesamnejati.duo"
         const val AUTOREPLY = "$ID.autoreply"
         const val SPAM = "$ID.spam"
+        const val CLIP = "$ID.clip"
+        const val CLIP_MAX = 20_000
+
+        /** The text a `clip` message carries: trimmed of nothing, cut at [CLIP_MAX]; null when it has none. */
+        fun clipText(b: JSONObject): String? = b.optString("text").takeIf { it.isNotEmpty() }?.take(CLIP_MAX)
 
         fun settingsJson(s: AutoReply.Settings): JSONObject = JSONObject().put("on", s.on).put("text", s.text)
             .put("calls", s.calls).put("sms", s.sms).put("contactsOnly", s.contactsOnly)

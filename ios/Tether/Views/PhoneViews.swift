@@ -172,6 +172,25 @@ struct KeypadView: View {
                     Label("Paste", systemImage: "doc.on.clipboard").font(.caption)
                 }
             }
+            // Duo: contacts from both phones whose number holds what was typed.
+            VStack(spacing: 6) {
+                ForEach(suggestions, id: \.0.id) { c, n in
+                    Button { number = n } label: {
+                        HStack(spacing: 8) {
+                            Avatar(name: c.name, photo: c.photo, size: 26)
+                            Text(c.name).lineLimit(1)
+                            Spacer(minLength: 8)
+                            Text(model.formatted(n)).foregroundStyle(.secondary).environment(\.layoutDirection, .leftToRight)
+                        }
+                        .font(.subheadline)
+                        .padding(.horizontal, 12).padding(.vertical, 6)
+                        .background(Color(.secondarySystemBackground), in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("keypad.suggestion.\(c.id)")
+                }
+            }
+            .padding(.horizontal, 24)
             SimPicker(sub: $sub)
             VStack(spacing: 14) {
                 ForEach(keys.indices, id: \.self) { r in
@@ -226,6 +245,22 @@ struct KeypadView: View {
             takeRouted()
         }
         .onChangeCompat(of: router.keypadNumber) { _ in takeRouted() }
+        // Duo: a number called before keeps the SIM it was called with.
+        .onChangeCompat(of: number) { n in
+            if let s = DuoSimMemory.sub(for: n), model.sims.contains(where: { $0.sub == s }) { sub = s }
+        }
+    }
+
+    /// Up to three contacts (either phone's) with a number that contains the digits typed so far, and that number.
+    private var suggestions: [(Contact, String)] {
+        let d = PhoneNumber.digits(number)
+        guard d.count >= 2, !UssdCode.isValid(number) else { return [] }
+        var out: [(Contact, String)] = []
+        for c in DuoPhoneBook.shared.merged(with: model.data.contacts) {
+            if let p = c.phones.first(where: { PhoneNumber.digits($0.n).contains(d) }), PhoneNumber.digits(p.n) != d { out.append((c, p.n)) }
+            if out.count == 3 { break }
+        }
+        return out
     }
 
     /// A number from a link the owner did not call yet (cancelled, or the Android phone was not connected).

@@ -217,6 +217,7 @@ struct LinkView: View {
                 PhoneLinksSection()
 
                 DuoAssistSection()
+                DuoToolsSection()
                 DuoPrivacySection()
 
                 DuoWidgetSection()

@@ -39,6 +39,7 @@ final class Notifications: NSObject, UNUserNotificationCenterDelegate {
     /// Shown as a communication notification, the way Messages does it: the sender's photo (or monogram)
     /// on the left, their name as the title, grouped per conversation.
     func showSms(_ m: Sms, from name: String, photo: String? = nil, sim: String? = nil) {
+        guard DuoFocus.allows(address: m.addr) else { return }   // Duo: a Focus set to pinned conversations only
         let content = UNMutableNotificationContent()
         content.title = name
         if let sim { content.subtitle = sim }   // which SIM it came in on (two SIMs only)

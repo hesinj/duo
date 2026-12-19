@@ -258,7 +258,7 @@ struct DuoGroupComposeView: View {
         let q = entry.trimmingCharacters(in: .whitespaces)
         guard q.count >= 2 else { return [] }
         var out: [(String, String)] = []
-        for c in model.data.contacts where out.count < 6 {
+        for c in DuoPhoneBook.shared.merged(with: model.data.contacts) where out.count < 6 {
             for p in c.phones where SearchText.matches(q, names: [c.name], numbers: [p.n]) && !recipients.contains(p.n) {
                 out.append((c.name, p.n)); break
             }

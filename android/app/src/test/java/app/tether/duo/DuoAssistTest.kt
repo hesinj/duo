@@ -10,6 +10,7 @@ import app.tether.screens.ScreenRunner
 import app.tether.screens.Screens
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -77,5 +78,12 @@ class DuoAssistTest {
         assertFalse("cleared by the owner", a.isSpam("09129999999"))
         a.report("02188888888", true)
         assertTrue(a.isSpam("+982188888888"))
+    }
+
+    @Test fun clipboardMessageCarriesTextCutAtTheLimit() {
+        assertEquals("hello", DuoAssistExtension.clipText(org.json.JSONObject().put("text", "hello")))
+        assertNull(DuoAssistExtension.clipText(org.json.JSONObject()))
+        assertNull(DuoAssistExtension.clipText(org.json.JSONObject().put("text", "")))
+        assertEquals(DuoAssistExtension.CLIP_MAX, DuoAssistExtension.clipText(org.json.JSONObject().put("text", "x".repeat(30_000)))!!.length)
     }
 }
