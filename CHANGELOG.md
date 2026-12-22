@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+## 1.7.0 — 2026-12-22
+
+Duo 1.7.0, by Hesam Nejati.
+
+- **Colour themes** (Link › Duo tools › Appearance): Violet, Ocean, Forest, Sunset, on every screen; my message bubbles in
+  the brand gradient or Messages' green; haptic feedback on send, pin and archive.
+- **New call screen**: the theme's colours with a glow, a pulsing ring while it rings, glass buttons.
+- **Quick buttons** in the Link tab: ring the Android phone, silence it, this week, search.
+- **Notification actions**: a text's notification offers Reply, your first two ready-made messages and Call.
+- **Search everything**: contacts (both phones), texts, calls and call notes in one place.
+- **Call notes** (hold a call in Recents › Note…), shown under the call.
+- **Contact tags** (Family, Work, Customer, Friend, VIP) and a list of possible duplicate contacts.
+- **Work hours**: outside them only pinned conversations and VIPs notify.
+- **Backup file** of Duo's own settings (themes, tags, notes, templates, codes, folders) to Files or iCloud Drive.
+- **Link cards** under a text bubble that holds a link.
+- Lock-screen widget shows the unread texts; the Android app's Call rules opens with a brand banner.
+
 ## 1.6.0 — 2026-12-19
 
 Duo 1.6.0, by Hesam Nejati.
