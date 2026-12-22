@@ -4,13 +4,18 @@ import TetherCore
 /// Duo's look: the violet → pink of the logo, soft cards, and the carriers' own colours. The colours live in
 /// Assets.xcassets (AccentColor, DuoPink, Operator*), so dark mode has its own shade of each.
 enum DuoStyle {
-    static let pink = Color("DuoPink")
+    /// The theme's second colour (the logo's pink in the default theme).
+    static var pink: Color { DuoTheme.current.second }
     static var brand: LinearGradient {
-        LinearGradient(colors: [Color.accentColor, pink], startPoint: .topLeading, endPoint: .bottomTrailing)
+        LinearGradient(colors: [DuoTheme.current.accent, pink], startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+    /// My message bubbles: the brand gradient, or Messages' green (Settings › Appearance).
+    static var bubble: AnyShapeStyle {
+        UserDefaults.standard.string(forKey: "duo.bubbles") == "classic" ? AnyShapeStyle(Color.green) : AnyShapeStyle(brand)
     }
     /// A faint wash of the brand colours behind a header.
     static var wash: LinearGradient {
-        LinearGradient(colors: [Color.accentColor.opacity(0.18), pink.opacity(0.10), Color.clear],
+        LinearGradient(colors: [DuoTheme.current.accent.opacity(0.18), pink.opacity(0.10), Color.clear],
                        startPoint: .topLeading, endPoint: .bottom)
     }
 

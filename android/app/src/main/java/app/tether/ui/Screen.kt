@@ -175,6 +175,24 @@ abstract class Screen : Activity() {
         walk(card)
     }
 
+    /** Duo: a brand-gradient banner at the top of a screen: a round icon, a title and a line under it. */
+    protected fun hero(icon: Int, title: CharSequence, sub: CharSequence) {
+        val c = card()
+        val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        r.addView(ImageView(this).apply {
+            setImageResource(icon); imageTintList = ColorStateList.valueOf(col(R.color.surface_on_brand))
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(col(R.color.surface_on_brand)); alpha = 48 }
+            setPadding(dp(11), dp(11), dp(11), dp(11))
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(dp(52), dp(52)).apply { marginEnd = dp(14) })
+        val t = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        t.addView(text(title, 18f, medium = true))
+        t.addView(text(sub, 13f))
+        r.addView(t, LinearLayout.LayoutParams(0, -2, 1f))
+        c.addView(r)
+        brandify(c)
+    }
+
     protected fun header(card: LinearLayout, t: String) =
         card.addView(text(t, 12f, R.color.muted, medium = true).apply { setPadding(0, dp(4), 0, dp(4)) })
 

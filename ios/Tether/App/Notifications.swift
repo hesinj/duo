@@ -21,25 +21,37 @@ final class Notifications: NSObject, UNUserNotificationCenterDelegate {
         return (v as? Bool) ?? ((v as? String)?.uppercased() == "YES")
     }()
 
+    static let callAction = "DUO_CALL"
+    static let quickActions = ["DUO_QUICK_0", "DUO_QUICK_1"]
+
     func setUp() {
         center.delegate = self
-        let reply = UNTextInputNotificationAction(identifier: Self.replyAction, title: String(localized: "Reply"),
-                                                  options: [], textInputButtonTitle: String(localized: "Send"),
-                                                  textInputPlaceholder: String(localized: "Message"))
-        let copy = UNNotificationAction(identifier: Self.copyAction, title: String(localized: "Copy code"), options: [])
-        center.setNotificationCategories(Set([
-            UNNotificationCategory(identifier: Self.smsCategory, actions: [reply], intentIdentifiers: []),
-            UNNotificationCategory(identifier: Self.otpCategory, actions: [copy, reply], intentIdentifiers: []),
-        ] + MessengerNotifyExtension.categories))   // Duo: messenger notifications
+        registerCategories()
         // Simulator screenshots (-TetherDemoQuiet) must not be covered by the permission alert.
         if ProcessInfo.processInfo.arguments.contains("-TetherDemoQuiet") || AppModel.runningTests { return }
         center.requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
     }
 
+    /// Duo: a text's notification offers Reply, the owner's first two ready-made messages and Call.
+    func registerCategories() {
+        let reply = UNTextInputNotificationAction(identifier: Self.replyAction, title: String(localized: "Reply"),
+                                                  options: [], textInputButtonTitle: String(localized: "Send"),
+                                                  textInputPlaceholder: String(localized: "Message"))
+        let copy = UNNotificationAction(identifier: Self.copyAction, title: String(localized: "Copy code"), options: [])
+        let quick = DuoTemplates.list.prefix(2).enumerated().map { i, t in
+            UNNotificationAction(identifier: Self.quickActions[i], title: String(t.prefix(28)), options: [])
+        }
+        let call = UNNotificationAction(identifier: Self.callAction, title: String(localized: "Call"), options: [.foreground])
+        center.setNotificationCategories(Set([
+            UNNotificationCategory(identifier: Self.smsCategory, actions: [reply] + quick + [call], intentIdentifiers: []),
+            UNNotificationCategory(identifier: Self.otpCategory, actions: [copy, reply], intentIdentifiers: []),
+        ] + MessengerNotifyExtension.categories))   // Duo: messenger notifications
+    }
+
     /// Shown as a communication notification, the way Messages does it: the sender's photo (or monogram)
     /// on the left, their name as the title, grouped per conversation.
     func showSms(_ m: Sms, from name: String, photo: String? = nil, sim: String? = nil) {
-        guard DuoFocus.allows(address: m.addr) else { return }   // Duo: a Focus set to pinned conversations only
+        guard DuoFocus.allows(address: m.addr), DuoWork.allows(address: m.addr) else { return }   // Duo: Focus filter, work hours
         let content = UNMutableNotificationContent()
         content.title = name
         if let sim { content.subtitle = sim }   // which SIM it came in on (two SIMs only)
@@ -136,6 +148,21 @@ final class Notifications: NSObject, UNUserNotificationCenterDelegate {
                     // Replying means it was read (as in Messages).
                     if let thread = info["thread"] as? Int64 { AppModel.shared.markRead(thread: thread) }
                     // On disk before iOS may suspend us: the outbox survives even if the app is then killed.
+                    AppModel.shared.persistNow()
+                    completionHandler()
+                }
+                return
+            }
+        case Self.callAction:   // Duo: call the sender back
+            if let addr = info["addr"] as? String { Task { @MainActor in Router.shared.callNow(addr) } }
+        case Self.quickActions[0], Self.quickActions[1]:   // Duo: one of the owner's ready-made messages
+            let i = response.actionIdentifier == Self.quickActions[0] ? 0 : 1
+            if let addr = info["addr"] as? String, i < DuoTemplates.list.count {
+                let sub = (info["sub"] as? Int).flatMap { $0 >= 0 ? $0 : nil }
+                let text = DuoTemplates.list[i]
+                Task { @MainActor in
+                    AppModel.shared.sendSms(to: addr, body: text, sub: sub)
+                    if let thread = info["thread"] as? Int64 { AppModel.shared.markRead(thread: thread) }
                     AppModel.shared.persistNow()
                     completionHandler()
                 }

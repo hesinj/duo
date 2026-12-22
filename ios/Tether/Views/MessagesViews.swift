@@ -744,7 +744,7 @@ struct Bubble: View {
                     .tint(mine ? .white : Color("AccentColor"))
                     .padding(.horizontal, 13).padding(.vertical, 8)
                     .foregroundStyle(mine ? .white : .primary)
-                    .background(mine ? Color.green : Color(.systemGray5), in: BubbleShape(mine: onRight, tail: tail))
+                    .background(mine ? DuoStyle.bubble : AnyShapeStyle(Color(.systemGray5)), in: BubbleShape(mine: onRight, tail: tail))
                     .contentShape(.contextMenuPreview, BubbleShape(mine: onRight, tail: false))
                     .environment(\.openURL, OpenURLAction { url in handle(url) })
                     // Double tap, as in Messages; simultaneous so links in the bubble keep working.
@@ -762,6 +762,10 @@ struct Bubble: View {
                     Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.red).padding(.leading, 6)
                 }
                 if !mine { Spacer(minLength: 60) }
+            }
+            // Duo: a link in the text, as a card under the bubble.
+            if let link = DuoLinkCard.first(in: message.body) {
+                DuoLinkCard(url: link).frame(maxWidth: .infinity, alignment: mine ? .trailing : .leading).padding(.horizontal, 4)
             }
             // One-time code: a one-tap copy button under the bubble, as Messages does.
             if message.incoming, let code = rich.parsed.code {

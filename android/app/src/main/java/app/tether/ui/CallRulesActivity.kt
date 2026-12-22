@@ -19,6 +19,7 @@ class CallRulesActivity : Screen() {
 
     override fun build() {
         topBar(getString(R.string.duo_rules_title), true)
+        hero(R.drawable.ic_ui_verified_user, getString(R.string.duo_rules_title), getString(R.string.duo_rules_row_sub))
         val store = app.duoRules.store
         val sims = app.sims.sims()
 

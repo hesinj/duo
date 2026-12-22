@@ -8,6 +8,7 @@ struct RecentsView: View {
     @State private var search = ""
     @State private var blocking: String?
     @State private var clearing = false
+    @State private var noteFor: DuoNoteTarget?   // Duo: a call note being written
 
     /// Calls back on the SIM the call used (as Phone does); an entry without one goes by Link › SIM for calls.
     private func callBack(_ e: CallEntry) {
@@ -39,6 +40,9 @@ struct RecentsView: View {
                             if e.name == nil && model.isSpam(e.num) {   // Duo
                                 Label("Nuisance", systemImage: "exclamationmark.shield.fill").foregroundStyle(.orange)
                             }
+                            if let n = DuoNotes.shared.note(for: e.num) {   // Duo: the note on this number
+                                Label(n.text, systemImage: "note.text").lineLimit(1)
+                            }
                         }
                         .font(.caption).foregroundStyle(.secondary)
                     }
@@ -57,6 +61,7 @@ struct RecentsView: View {
                     Button { callBack(e) } label: { Label("Call", systemImage: "phone") }
                     Button { message(e.num) } label: { Label("Message", systemImage: "message") }
                     Button { UIPasteboard.general.string = e.num } label: { Label("Copy", systemImage: "doc.on.doc") }
+                    Button { noteFor = DuoNoteTarget(id: e.num) } label: { Label("Note…", systemImage: "note.text") }
                     if model.duoAutoReply != nil {   // Duo: the nuisance list kept on the Android phone
                         if model.isSpam(e.num) {
                             Button { model.reportSpam(e.num, false) } label: { Label("Not a Nuisance Call", systemImage: "checkmark.shield") }
@@ -88,6 +93,7 @@ struct RecentsView: View {
                 if model.data.recents.isEmpty { EmptyStateView("No recent calls", systemImage: "clock") }
             }
             .navigationTitle("Recents")
+            .sheet(item: $noteFor) { DuoNoteSheet(number: $0.id).environment(\.appModel, AppModel.shared) }
             .confirmationDialog(blocking.map { model.displayName($0) } ?? "",
                                 isPresented: Binding(get: { blocking != nil }, set: { if !$0 { blocking = nil } }), titleVisibility: .visible) {
                 if let n = blocking { Button("Block Contact", role: .destructive) { model.setBlocked(n, true) } }

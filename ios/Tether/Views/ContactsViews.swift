@@ -134,6 +134,9 @@ struct ContactDetailView: View {
                 .frame(maxWidth: .infinity)
                 .listRowBackground(Color.clear)
             }
+            if !contact.phones.isEmpty {   // Duo: tags
+                Section { DuoTagEditor(phones: contact.phones.map(\.n)).listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16)) }
+            }
             Section {
                 ForEach(contact.phones, id: \.self) { p in
                     HStack {

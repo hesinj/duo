@@ -68,6 +68,7 @@ struct LinkView: View {
                 if let s = model.status {
                     Section("Phone") {
                         DuoPhoneCard(status: s)   // Duo: battery ring, carriers, credit
+                        DuoQuickActions(status: s)
                             .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12))
                         LabeledContent("Default phone app", value: s.dialer ? String(localized: "Duo") : String(localized: "Not set"))
                         LabeledContent("Wireless debugging", value: s.adbWifi ? String(localized: "On") : String(localized: "Off"))

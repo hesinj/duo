@@ -53,13 +53,13 @@ final class DuoInbox {
     func setPinned(_ c: Conversation, _ on: Bool) {
         let k = Self.key(c.address)
         if on { pinned.insert(k); archived.remove(k) } else { pinned.remove(k) }
-        save()
+        save(); DuoHaptics.tap(.medium)
     }
 
     func setArchived(_ c: Conversation, _ on: Bool) {
         let k = Self.key(c.address)
         if on { archived.insert(k); pinned.remove(k) } else { archived.remove(k) }
-        save()
+        save(); DuoHaptics.tap(.medium)
     }
 
     func setPromotion(_ c: Conversation, _ on: Bool) { promo[Self.key(c.address)] = on; save() }

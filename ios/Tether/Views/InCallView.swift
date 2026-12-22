@@ -57,8 +57,9 @@ struct InCallView: View {
                 }
                 LinearGradient(colors: [.black.opacity(0.25), .black.opacity(0.75)], startPoint: .top, endPoint: .bottom)
             } else {
-                LinearGradient(colors: [Color(red: 0.13, green: 0.09, blue: 0.30), .black], startPoint: .top, endPoint: .bottom)   // theme: ok, Duo violet darkened to black behind the call
-                    .opacity(0.9)
+                // Duo: the theme's colours fading to black, with a glow behind the caller.
+                LinearGradient(colors: [DuoTheme.current.accent.opacity(0.55), .black], startPoint: .top, endPoint: .bottom)
+                RadialGradient(colors: [DuoTheme.current.second.opacity(0.35), .clear], center: .init(x: 0.5, y: 0.18), startRadius: 10, endRadius: 360)
             }
         }
         .ignoresSafeArea()
@@ -83,11 +84,19 @@ struct InCallView: View {
                     Label(sim, systemImage: "simcard").font(.footnote.weight(.medium)).opacity(0.7)
                 }
             }
-            if !keypad, let img = photo(call) {
-                Image(uiImage: img).resizable().scaledToFill()
-                    .frame(width: 112, height: 112).clipShape(Circle())
-                    .shadow(color: .black.opacity(0.35), radius: 12, y: 4)
-                    .padding(.top, 4).padding(.bottom, 6)
+            if !keypad {
+                ZStack {
+                    DuoPulse(active: call.state == "dialing" || call.state == "ringing")
+                    if let img = photo(call) {
+                        Image(uiImage: img).resizable().scaledToFill()
+                            .frame(width: 112, height: 112).clipShape(Circle())
+                            .shadow(color: .black.opacity(0.35), radius: 12, y: 4)
+                    } else {
+                        Avatar(name: call.name ?? call.number, size: 112)
+                    }
+                }
+                .frame(width: 112, height: 112)
+                .padding(.top, 4).padding(.bottom, 14)
             }
             if keypad && !typed.isEmpty {
                 Text(typed).font(.system(size: 34, weight: .light)).lineLimit(1).minimumScaleFactor(0.5)
@@ -282,7 +291,8 @@ struct RoundControl: View {
                     .font(.system(size: 28, weight: .regular))
                     .frame(width: 78, height: 78)
                     .foregroundStyle(on ? Color.black : Color.white)
-                    .background(on ? Color.white : Color.white.opacity(0.16), in: Circle())
+                    .background(on ? AnyShapeStyle(Color.white) : AnyShapeStyle(.ultraThinMaterial), in: Circle())
+                    .overlay(Circle().strokeBorder(Color.white.opacity(on ? 0 : 0.18)))
                 Text(label).font(.system(size: 13, weight: .medium))
             }
         }

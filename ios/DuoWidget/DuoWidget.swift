@@ -60,6 +60,7 @@ struct PhoneWidgetView: View {
                     Text(s.device).font(.headline).lineLimit(1)
                     BatteryLabel(level: s.battery, charging: s.charging).font(.caption)
                     if let sim = s.sims.first { HStack { SignalBars(level: sim.signal); Text(sim.net ?? "").font(.caption2) } }
+                    if let u = s.unread, u > 0 { Label("\(u)", systemImage: "message.fill").font(.caption2) }
                 }
             case .systemMedium:
                 HStack(spacing: 16) {

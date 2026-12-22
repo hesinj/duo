@@ -124,12 +124,18 @@ final class Router {
 struct TetherApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @Environment(\.scenePhase) private var phase
+    @AppStorage(DuoTheme.key) private var themeRaw = DuoTheme.violet.rawValue   // Duo: the colour theme
 
     var body: some Scene {
         WindowGroup {
             // As the unit tests' host the app shows nothing: the tests drive the model, not the screens.
             if AppModel.runningTests { Color.clear } else { content }
         }
+    }
+
+    private var duoTint: Color? {
+        guard let t = DuoTheme(rawValue: themeRaw), t != .violet else { return nil }
+        return t.accent
     }
 
     private var content: some View {
@@ -140,6 +146,8 @@ struct TetherApp: App {
             .onContinueUserActivity("INStartCallIntent") { Router.shared.continueActivity($0) }
             .onContinueUserActivity("INStartAudioCallIntent") { Router.shared.continueActivity($0) }
             .modifier(AppLockCover())   // Duo: Face ID lock
+            .tint(duoTint)
+            .id(themeRaw)   // the screens are drawn again with the new colours
             .onAppear { DuoWatchLink.shared.start(); DuoPhoneBook.shared.start() }   // Duo: the Apple Watch app
             .onChangeCompat(of: phase) { p in
                 AppModel.shared.appActive = p == .active

@@ -524,6 +524,7 @@ final class AppModel {
         let thread = thread(for: to) ?? -Int64(abs(PhoneNumber.matchKey(to).hashValue % 1_000_000))
         let placeholder = Sms(id: localId, thread: thread, addr: to, body: text, date: now, box: 4, read: true, sub: sub)
         data.sms.append(placeholder)
+        DuoHaptics.tap()   // Duo
         setDraft("", for: to)
         if linkState.isConnected {
             let id = send(MsgType.smsSend, SmsSend(to: to, body: text, sub: sub), expectReply: true)

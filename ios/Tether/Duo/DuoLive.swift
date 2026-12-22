@@ -17,7 +17,8 @@ import ActivityKit
 
     static func snapshot(_ st: StatusBody, linked: Bool) -> DuoPhoneSnapshot {
         DuoPhoneSnapshot(device: st.device, battery: st.battery, charging: st.charging, linked: linked,
-                         sims: st.sims.map { .init(name: $0.name, signal: max(0, min(4, $0.signal)), net: $0.net, balance: DuoBalance.text(sub: $0.sub)) }, updated: Date())
+                         sims: st.sims.map { .init(name: $0.name, signal: max(0, min(4, $0.signal)), net: $0.net, balance: DuoBalance.text(sub: $0.sub)) }, updated: Date(),
+                         unread: AppModel.shared.unreadTotal)
     }
 
     /// Called on every status and link change.
@@ -27,7 +28,7 @@ import ActivityKit
         let s = snapshot(status, linked: linked)
         let previous = last
         // Same content as last time: nothing to redraw (the status arrives every few seconds).
-        if let l = previous, l.battery == s.battery, l.charging == s.charging, l.linked == s.linked, l.sims == s.sims, l.device == s.device {
+        if let l = previous, l.battery == s.battery, l.charging == s.charging, l.linked == s.linked, l.sims == s.sims, l.device == s.device, l.unread == s.unread {
             return
         }
         last = s

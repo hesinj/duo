@@ -98,7 +98,7 @@ enum DuoTemplates {
         get { UserDefaults.standard.stringArray(forKey: key) ?? defaults }
         set {
             UserDefaults.standard.set(newValue, forKey: key)
-            Task { @MainActor in DuoWatchLink.shared.changed() }
+            Task { @MainActor in DuoWatchLink.shared.changed(); Notifications.shared.registerCategories() }
         }
     }
 }
@@ -406,6 +406,12 @@ struct DuoToolsSection: View {
     var body: some View {
         WithPerceptionTracking {
             Section {
+                NavigationLink { DuoAppearanceView() } label: { Label("Appearance", systemImage: "paintpalette") }
+                NavigationLink { DuoSearchView() } label: { Label("Search", systemImage: "magnifyingglass") }
+                NavigationLink { DuoNotesListView() } label: { Label("Call notes", systemImage: "note.text") }
+                NavigationLink { DuoTagsView() } label: { Label("Contact tags", systemImage: "tag") }
+                NavigationLink { DuoWorkView() } label: { Label("Work hours", systemImage: "briefcase") }
+                NavigationLink { DuoBackupView() } label: { Label("Backup", systemImage: "externaldrive") }
                 if DuoSchedule.shared.available {
                     NavigationLink { DuoScheduledView() } label: {
                         Label("Scheduled texts", systemImage: "clock.badge")

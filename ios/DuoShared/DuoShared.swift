@@ -13,6 +13,7 @@ struct DuoPhoneSnapshot: Codable, Equatable {
     var linked: Bool
     var sims: [Sim]
     var updated: Date
+    var unread: Int? = nil   // unread texts on this iPhone, for the lock-screen widget
 
     static let placeholder = DuoPhoneSnapshot(device: "Android", battery: 76, charging: false, linked: true,
                                               sims: [Sim(name: "SIM 1", signal: 3, net: "LTE")], updated: Date())
