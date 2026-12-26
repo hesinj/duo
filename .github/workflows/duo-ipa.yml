@@ -19,7 +19,7 @@ jobs:
     runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Newest Xcode
         run: |
           x=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)
@@ -72,7 +72,7 @@ jobs:
           codesign -f -s - "$app2/Watch/$(basename "$watch")"
           codesign -f -s - --entitlements ios/DuoShared/AppGroup.entitlements "$app2"
           (cd work2 && zip -qry "../dist/Duo-$version-with-watch-unsigned.ipa" Payload)
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Duo-iPhone
           path: dist/
